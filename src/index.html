@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medi Match</title>
+<meta name="description" content="A quick way for families to see which Discovery Health plans fit them, with an estimated 2027 monthly cost.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Medi Match">
+<meta property="og:description" content="Mom club’s guide to Discovery. See which plans fit your family and what they’ll cost in 2027.">
+<meta property="og:url" content="https://medi-match.yadahbrooks.workers.dev/">
+<meta property="og:image" content="https://medi-match.yadahbrooks.workers.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#d92f35">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE: friendly, plain, quick; sibling app to Ballot Match.
+   IDEA: the same phone-app shell as Ballot Match, one decision per screen.
+   PICTURE: white heart-and-cross mark on a full mint splash; the top plan's cost as the hero card.
+   COLOUR and TYPE: red on Ballot Match tokens: #d92f35, ink #1d2a3a, badge yellow #ffc93c; Urbanist.
+   LAYOUT: 420px phone frame; at 900px+ a mint side panel plus the screen, as in Ballot Match. */
+:root{color-scheme:light;
+  --brand:#d92f35;--brand-ink:#ffffff;--brand-deep:#b3242a;--brand-soft:#fdeaea;
+  --ground:#d92f35;--screen:#ffffff;--field:#f3f4f5;--ink:#1d2a3a;--muted:#6f7a86;--rule:#eceff1;
+  --badge:#ffc93c;--badge-ink:#3a2a00;--warn:#9a4a12;
+  --f:"Urbanist",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f);font-size:15px;line-height:1.45;display:flex;justify-content:center;overflow-x:clip}
+[hidden]{display:none!important}
+.phone{width:100%;max-width:420px;min-height:100%;background:var(--screen);position:relative;display:flex;flex-direction:column}
+@media (min-width:520px){body{padding-block:28px;align-items:flex-start}
+  .phone{min-height:820px;border-radius:40px;border:10px solid color-mix(in srgb,var(--screen) 70%,var(--brand));overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.15)}}
+.screen{flex:1;display:flex;flex-direction:column;padding:20px 22px 26px;gap:18px;min-height:0}
+h1,h2,h3{margin:0;font-weight:700;text-wrap:balance;line-height:1.15}
+h1{font-size:1.75rem}h2{font-size:1.3rem}h3{font-size:1.05rem}
+p{margin:0}.muted{color:var(--muted)}.sm{font-size:.82rem}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:36px}
+.icon-btn{background:none;border:0;color:var(--ink);font:600 1.4rem var(--f);cursor:pointer;padding:4px 10px;margin-left:-10px;min-height:44px}
+.badge{background:var(--badge);color:var(--badge-ink);font:700 .78rem var(--f);padding:7px 12px;border-radius:6px;border:0;cursor:pointer;min-height:32px}
+.btn{font:700 1rem var(--f);background:var(--brand);color:var(--brand-ink);border:0;border-radius:12px;padding:15px 18px;width:100%;cursor:pointer;text-align:center;text-decoration:none;display:block;min-height:50px}
+.btn.ghost{background:var(--screen);color:var(--brand-deep);box-shadow:inset 0 0 0 1.5px var(--brand)}
+.link{background:none;border:0;color:var(--brand-deep);font:700 .9rem var(--f);cursor:pointer;padding:10px;min-height:44px}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--brand-deep);outline-offset:2px}
+.spacer{flex:1}.stack{display:grid;gap:10px}
+/* splash */
+#splash{background:var(--brand);color:var(--brand-ink);justify-content:center;align-items:center;text-align:center}
+.logo{display:grid;justify-items:center;gap:12px}
+.logo svg{width:120px;height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.18))}
+.logo b{font-size:1.9rem;font-weight:700}
+.byline{font-weight:600;font-size:.95rem;opacity:.92;max-width:26ch}
+.enter{margin-top:36px;font:700 1.05rem var(--f);background:var(--screen);color:var(--brand-deep);border:0;border-radius:999px;padding:14px 44px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.12);min-height:50px}
+.cheapbtn{margin-top:14px;background:none;border:0;color:var(--brand-ink);font:700 .92rem var(--f);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px;min-height:44px;max-width:30ch}
+#splash{position:relative;padding-bottom:max(120px,24vh)}
+.splashnote{position:absolute;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));margin:0 auto;font-size:.74rem;opacity:.85;max-width:32ch;padding:0 16px}
+/* fields */
+.field{display:grid;gap:6px}
+.field>label,.field>.lbl{font-weight:700;font-size:.85rem}
+select,input{font:500 16px var(--f);background:var(--field);color:var(--ink);border:2px solid transparent;border-radius:12px;padding:12px 14px;width:100%;min-height:48px}
+select:focus,input:focus{outline:none;border-color:var(--brand)}
+.seg{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.seg.s2{grid-template-columns:repeat(2,1fr)}
+.seg button{font:600 .9rem var(--f);background:var(--field);color:var(--ink);border:2px solid transparent;border-radius:10px;padding:10px 2px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft)}
+.err{color:var(--warn);font-weight:600;font-size:.85rem}
+/* question */
+.prog{height:6px;background:var(--field);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.qmeta{display:flex;justify-content:space-between;align-items:center}
+.tag{font-size:.78rem;font-weight:700;color:var(--brand-deep)}
+.q{font-size:1.35rem;font-weight:700;line-height:1.25}
+.opts{display:grid;gap:8px}
+.opt{background:var(--field);border:2px solid transparent;border-radius:12px;padding:14px 16px;text-align:left;font:600 .95rem var(--f);color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:50px}
+.opt[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft)}
+.opt[aria-pressed="true"]::after{content:"✓";color:var(--brand-deep);font-weight:800}
+.keyhint{display:none;font-size:.78rem;color:var(--muted)}
+/* flip cards */
+.deck{display:grid;touch-action:pan-y}
+.flip{perspective:1200px;cursor:pointer;outline:none;display:grid;-webkit-tap-highlight-color:transparent}
+.flip:focus-visible .face{outline:3px solid var(--brand-deep);outline-offset:2px}
+.fin{display:grid;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.2,.4,1)}
+.flip.on .fin{transform:rotateY(180deg)}
+.face{grid-area:1/1;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:6px;background:var(--field);border:2px solid var(--rule)}
+.face.front.hot{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.face.back{transform:rotateY(180deg);background:var(--screen);border-color:var(--brand);gap:12px}
+.chiplab{align-self:flex-start;font:700 .74rem var(--f);background:var(--badge);color:var(--badge-ink);padding:4px 10px;border-radius:6px}
+.fname{font-size:1.3rem;font-weight:800;line-height:1.15;margin-top:8px}.fname.sm2{font-size:1.05rem;margin:0}
+.fser{font-size:.85rem;opacity:.8}
+.fcost{font-size:clamp(2rem,10vw,2.6rem);font-weight:800;line-height:1;margin-top:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fper{font-size:.88rem;opacity:.85}
+.fpct{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-top:10px}.fpct b{font-size:.95rem}
+.hot .bar{background:rgba(255,255,255,.3)}.hot .bar i{background:var(--brand-ink)}
+.ftags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.hot .btag{background:rgba(255,255,255,.22);color:var(--brand-ink)}.hot .btag.est{background:var(--badge);color:var(--badge-ink)}
+.fhint{font-size:.78rem;font-weight:700;opacity:.75;margin-top:10px}
+.pc{display:grid;gap:7px}.pch{font-size:.78rem;font-weight:800}
+.pi{display:flex;gap:9px;font-size:.95rem;font-weight:600;line-height:1.3}.pi i{font-style:normal;font-weight:800;width:1em;flex:none}
+.back .fhint{margin-top:auto;color:var(--muted);opacity:1}
+.dnav{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;gap:12px;margin-top:-4px}
+.dnav button{width:56px;height:56px;border-radius:50%;border:0;background:var(--brand);color:var(--brand-ink);font:700 1.6rem var(--f);cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 16px -6px var(--brand)}
+.dnav button:disabled{background:var(--field);color:var(--muted);box-shadow:none;cursor:default}
+.dnav span{text-align:center;font-weight:700;font-size:.9rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.fin{transition:none}}
+/* results */
+.hero-score{background:var(--brand);color:var(--brand-ink);border-radius:20px;padding:22px;display:grid;gap:6px;text-align:center}
+.hero-score .lab{font-weight:700;font-size:.85rem;opacity:.95}
+.hero-score .pname{font-size:1.35rem;font-weight:800;line-height:1.2}
+.hero-score .big{font-size:clamp(2.2rem,11vw,3rem);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:6px}
+.hero-score .per{font-weight:600;opacity:.92;font-size:.9rem}
+.conf{justify-self:center;font-size:.76rem;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.22);color:var(--brand-ink)}
+.rcard{background:var(--field);border-radius:16px;padding:16px;display:grid;gap:10px}
+.rrow{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center}
+.rank{width:36px;height:36px;border-radius:10px;background:var(--screen);display:grid;place-items:center;font-weight:800;color:var(--brand-deep)}
+.rname b{display:block;font-size:1.05rem;line-height:1.2}
+.pct{font-size:1.4rem;font-weight:800;color:var(--brand-deep);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:6px;background:var(--screen);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--brand)}
+.costline{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.costline b{font-size:1.5rem;font-weight:800;white-space:nowrap}
+.btag{justify-self:start;font-size:.74rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--brand-soft);color:var(--brand-deep)}
+.btag.est{background:var(--badge);color:var(--badge-ink)}
+.btag.over{background:var(--screen);color:var(--warn)}
+.hero-score .btag{justify-self:center}
+.lines{display:grid;gap:6px}
+.line{font-size:.88rem;display:flex;gap:8px}.line span:first-child{font-weight:800;width:1em;flex:none}
+.lh{font-size:.74rem;font-weight:700;color:var(--muted);text-align:left;margin-top:4px}.hero-score .lh{color:var(--brand-ink);opacity:.85}
+.ok{color:var(--brand-deep)}.no{color:var(--warn)}
+.hero-score .line{text-align:left;color:var(--brand-ink)}.hero-score .ok,.hero-score .no{color:var(--brand-ink)}
+details summary{cursor:pointer;font-weight:700;font-size:.85rem;color:var(--brand-deep);list-style:none;min-height:28px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:" ›"}details[open] summary::after{content:" ⌄"}
+.hero-score details summary{color:var(--brand-ink)}
+.ev{display:grid;gap:8px;margin-top:8px;text-align:left}
+.ev div{font-size:.84rem;background:var(--screen);color:var(--ink);border-radius:10px;padding:10px 12px;display:grid;gap:2px}
+.ev div b{font-size:.74rem;color:var(--muted);font-weight:700}
+.notebox{background:var(--brand-soft);border-radius:14px;padding:12px 14px;font-size:.84rem}
+.notebox a,.srcs a{color:var(--brand-deep);font-weight:600}
+.secth{font-size:.8rem;font-weight:700;color:var(--muted)}
+.slim{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--field);border-radius:14px;padding:12px 14px}
+.slim .rank{width:30px;height:30px;border-radius:9px;font-size:.85rem}
+.slim .nm{display:grid;gap:6px}.slim .nm b{font-size:.95rem;line-height:1.2}
+.slim .rt{text-align:right;display:grid;gap:2px}
+.slim .rt b{font-size:1rem;white-space:nowrap}.slim .rt span{font-size:.78rem;color:var(--muted);white-space:nowrap}
+.endcard{background:var(--field);border-radius:16px;padding:16px;display:grid;gap:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wa{display:inline-flex;align-items:center;justify-content:center;gap:8px}.wa svg{width:20px;height:20px;fill:#25D366;flex:none}
+.foot{display:grid;gap:6px;font-size:.78rem;color:var(--muted);text-align:center}
+.srcs{display:grid;gap:6px;font-size:.82rem;text-align:left;margin-top:6px}
+.webside{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .prog i{transition:width .3s}
+  .screen:not([hidden]) .pop{animation:pop .6s cubic-bezier(.2,1.4,.4,1) both;animation-delay:var(--d,0s)}
+  .screen:not([hidden]) .opt,.screen:not([hidden]) .rcard{animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+  .opt:nth-child(2){animation-delay:.05s}.opt:nth-child(3){animation-delay:.1s}.opt:nth-child(4){animation-delay:.15s}.opt:nth-child(5){animation-delay:.2s}
+  #splash svg.pop{animation-name:hop}}
+@keyframes pop{0%{opacity:.001;transform:translateY(14px) scale(.92)}100%{opacity:1;transform:none}}
+@keyframes hop{0%{opacity:.001;transform:translateY(30px) scale(.6)}60%{opacity:1;transform:translateY(-8px) scale(1.06)}100%{transform:none}}
+@media (min-width:900px){
+  body{padding:32px 24px;align-items:center;min-height:100%}
+  .phone{max-width:1080px;height:min(820px,calc(100vh - 64px));min-height:600px;border:0;border-radius:28px;overflow:hidden;display:grid;grid-template-columns:minmax(300px,36%) 1fr;box-shadow:0 24px 60px rgba(0,0,0,.18)}
+  .webside{display:flex;flex-direction:column;gap:28px;grid-column:1;grid-row:1;background:var(--brand);color:var(--brand-ink);padding:44px 40px}
+  .ws-top{display:grid;gap:10px}.ws-top svg{width:84px;height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.18))}
+  .ws-top b{font-size:2rem;font-weight:800;line-height:1.1;margin-top:8px}.ws-top span{font-weight:600;opacity:.92}
+  .ws-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .ws-list li{font-weight:600;font-size:1rem}.ws-list b{display:inline-block;min-width:3.2em;font-size:1.4rem;font-weight:800}
+  .ws-note{font-size:.9rem;opacity:.92;max-width:30ch;margin-top:auto}
+  .screen{grid-column:2;grid-row:1;overflow-y:auto;padding:40px clamp(32px,5vw,64px) 36px}
+  .screen>*{width:100%;max-width:600px;margin-inline:auto}
+  #splash{grid-column:1/-1}#splash>*{width:auto}
+  .phone:has(#splash:not([hidden])) .webside{display:none}
+  h1{font-size:2.1rem}h2{font-size:1.6rem}.q{font-size:1.65rem}
+  .opt:hover{border-color:var(--brand)}.keyhint{display:block}}
+</style>
+</head>
+<body>
+<!-- Medi Match. © 2026 Yadah Brooks. All rights reserved. Unauthorised copying, modification or distribution is prohibited. -->
+<div class="phone">
+<aside class="webside" aria-hidden="true">
+  <div class="ws-top"><svg viewBox="0 0 120 110"><use href="#mark"/></svg><b>Medi Match</b><span>Mom club’s guide to Discovery</span></div>
+  <ul class="ws-list"><li><b>13</b>quick statements</li><li><b>24</b>Discovery plans compared</li><li><b>2027</b>monthly cost for your family</li></ul>
+  <p class="ws-note">A starting point, not advice. Nothing you enter is saved.</p>
+</aside>
+<section class="screen" id="view"></section>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="mark"><path d="M60 104C30 82 6 63 6 38 6 20 20 6 38 6c10 0 17 5 22 13 5-8 12-13 22-13 18 0 32 14 32 32 0 25-24 44-54 66z" fill="#fff"/>
+<rect x="51" y="30" width="18" height="50" rx="5" fill="#d92f35"/><rect x="35" y="46" width="50" height="18" rx="5" fill="#d92f35"/>
+<circle cx="96" cy="20" r="9" fill="#ffc93c"/></g></defs></svg>
+<script>
+{
+
+const SRC={
+c27:'https://www.discovery.co.za/wcm/discoverycoza/assets/faz/medical-aid/2027/benefit-information/contribution-table.pdf',
+c26:'https://www.discovery.co.za/wcm/discoverycoza/assets/faz/medical-aid/2026/benefit-information/contribution-table.pdf',
+cmp:'https://www.discovery.co.za/wcm/discoverycoza/assets/faz/medical-aid/2027/benefit-information/discovery-health-medical-scheme-plan-comparison-guide.pdf',
+bro:'https://www.discovery.co.za/wcm/discoverycoza/assets/faz/medical-aid/2027/benefit-information/product-information-brochure.pdf',
+faq:'https://www.discovery.co.za/assets/discoverycoza/medical-aid/dhms-health-faqs-2027.pdf'};
+
+// c26 = 1 Apr 2026 monthly totals [main, adult, child]; r = Discovery's 2027 increase for that plan; c27 = published 2027 totals where available
+const CH={adl:[1,'Chronic Disease List in full, plus Additional Disease List'],cda:[.6,'Chronic Disease List in full; other chronic medicine up to an annual limit'],trp:[.4,'Chronic Disease List in full; other medicine up to reference price'],state:[.2,'Chronic Disease List medicine via state facility or network']};
+const P=[
+{n:'Executive',s:'Executive',c26:[12338,12338,2358],r:.089,c27:[13442,13442,2569],net:'',sp:300,d:1,ch:'adl',art:1,msa:40320,cc:1,dg:.3,day:'Savings account (40,320 rand a year for main member), day-to-day extender and unlimited Above Threshold Benefit'},
+{n:'Classic Comprehensive',s:'Comprehensive',c26:[10037,9492,2002],r:.089,c27:[10934,10342,2181],net:'',sp:200,d:.9,ch:'adl',art:1,msa:32796,cc:1,dg:.3,day:'Savings account (32,796 rand a year), day-to-day extender and limited Above Threshold Benefit'},
+{n:'Classic Smart Comprehensive',s:'Comprehensive',c26:[8576,7920,2002],r:.089,c27:[9343,8628,2181],net:'Smart',sp:200,d:.8,ch:'cda',art:1,msa:16812,dg:1,day:'Savings account (16,812 rand a year), limited Above Threshold Benefit, unlimited Smart GP visits (80 rand co-payment)'},
+{n:'Classic Priority',s:'Priority',c26:[6198,4889,2478],r:.089,c27:[6752,0,0],net:'',sp:200,d:.7,ch:'cda',msa:20256,cc:1,up:1,dg:.3,day:'Savings account (20,256 rand a year), day-to-day extender and limited Above Threshold Benefit'},
+{n:'Essential Priority',s:'Priority',c26:[5327,4189,2127],r:.089,c27:[5803,0,0],net:'',sp:100,d:.6,ch:'cda',msa:10440,up:1,dg:.3,day:'Savings account (10,440 rand a year), day-to-day extender and limited Above Threshold Benefit'},
+{n:'Classic Saver',s:'Saver',c26:[4850,3825,1943],r:.079,net:'',sp:200,d:.55,ch:'cda',msa:12564,cc:1,dg:.3,day:'Savings account (12,564 rand a year) and day-to-day extender'},
+{n:'Classic Delta Saver',s:'Saver',c26:[3875,3062,1556],r:.079,net:'Delta',sp:200,d:.5,ch:'cda',msa:10032,dg:.3,day:'Savings account (10,032 rand a year) and day-to-day extender'},
+{n:'Essential Saver',s:'Saver',c26:[3886,2914,1556],r:.079,net:'',sp:100,d:.4,ch:'cda',msa:5028,dg:.3,day:'Savings account (5,028 rand a year) and day-to-day extender'},
+{n:'Essential Delta Saver',s:'Saver',c26:[3099,2339,1243],r:.079,net:'Delta',sp:100,d:.35,ch:'cda',msa:4008,dg:.3,day:'Savings account (4,008 rand a year) and day-to-day extender'},
+{n:'Coastal Saver',s:'Saver',c26:[4098,3082,1648],r:.084,c27:[4441,3330,1778],net:'Coastal',coast:1,sp:100,d:.45,ch:'cda',msa:7992,dg:.3,day:'Savings account (7,992 rand a year) and day-to-day extender'},
+{n:'Classic Smart Saver',s:'Smart Saver',c26:[3350,2840,1400],r:.079,c27:[3616,3066,1511],net:'Smart',sp:200,d:.5,ch:'trp',msa:3036,ki:1,dg:1,day:'Small savings account (3,036 rand a year) plus unlimited Smart GP, dentistry, eye test, medicine, sports injury and Kids Injury benefits'},
+{n:'Essential Smart Saver',s:'Smart Saver',c26:[2750,2350,895],r:.079,c27:[2968,2537,966],net:'Smart',sp:100,d:.45,ch:'trp',msa:2484,ki:1,dg:1,day:'Small savings account (2,484 rand a year) plus unlimited Smart GP and defined benefits; sports injury cover for children 12 and under'},
+{n:'Classic Smart',s:'Smart',c26:[3018,2381,1205],r:.079,c27:[3257,2571,1301],net:'Smart',sp:200,d:.4,ch:'trp',dg:1,day:'No savings account. Smart GP visits, dentistry, eye test, medicine and sports injury benefits'},
+{n:'Essential Smart',s:'Smart',c26:[2161,2161,2161],r:.079,net:'Smart',sp:100,d:.3,ch:'trp',dg:1,day:'No savings account. Smart GP visits, dentistry, eye test and medicine benefits'},
+{n:'Essential Dynamic Smart',s:'Smart',c26:[1797,1797,1797],r:.079,net:'Dynamic Smart',sp:100,d:.3,ch:'state',dg:1,day:'No savings account. Smart GP visits, dentistry, eye test and medicine benefits'},
+{n:'Active Smart',s:'Smart',c26:[1350,1350,1350],r:.074,c27:[1450,1450,1450],net:'Active',sp:100,d:.3,ch:'state',up:1,neo:1,dg:1,day:'No savings account. Smart GP visits, dentistry, eye test and medicine benefits'},
+{n:'Classic Core',s:'Core (hospital plan)',c26:[3905,3083,1562],r:.079,net:'',sp:200,d:0,ch:'cda',dg:.3,day:'Hospital plan: you pay day-to-day costs yourself'},
+{n:'Classic Delta Core',s:'Core (hospital plan)',c26:[3126,2465,1250],r:.079,net:'Delta',sp:200,d:0,ch:'cda',dg:.3,day:'Hospital plan: you pay day-to-day costs yourself'},
+{n:'Essential Core',s:'Core (hospital plan)',c26:[3356,2517,1347],r:.079,net:'',sp:100,d:0,ch:'cda',dg:.3,day:'Hospital plan: you pay day-to-day costs yourself'},
+{n:'Essential Delta Core',s:'Core (hospital plan)',c26:[2681,2018,1076],r:.079,net:'Delta',sp:100,d:0,ch:'cda',dg:.3,day:'Hospital plan: you pay day-to-day costs yourself'},
+{n:'Coastal Core',s:'Core (hospital plan)',c26:[3250,2438,1291],r:.089,net:'Coastal',coast:1,sp:100,d:0,ch:'cda',dg:.3,day:'Hospital plan: you pay day-to-day costs yourself'},
+{n:'Active Core',s:'Core (hospital plan)',c26:null,r:0,c27:[1700,1550,500],net:'Active',sp:100,d:0,ch:'state',up:1,dg:1,nw:1,xp:['Lowest child price: 500 rand','Pregnancy and birth support','Kids wellness screening'],day:'New for 2027. Hospital plan: you pay day-to-day costs yourself. 8,050 rand deductible on planned non-PMB admissions'},
+{n:'KeyCare Plus',s:'KeyCare',kb:[10250,16600],kc:[[1961,1961,713],[2695,2695,760],[3980,3980,1064]],r:.089,net:'KeyCare',sp:100,d:.3,ch:'trp',gp:1,dg:.4,day:'Day-to-day cover through your nominated KeyCare GP, within limits'},
+{n:'KeyCare Core',s:'KeyCare',kb:[10250,16600],kc:[[1490,1490,390],[1859,1859,461],[2845,2845,645]],r:.089,net:'KeyCare',sp:100,d:.2,ch:'trp',gp:1,dg:.4,day:'Hospital-focused with limited defined day-to-day benefits'},
+{n:'KeyCare Start',s:'KeyCare',kb:[10950,16550,25150],kc:[[1436,1436,875],[2107,2107,947],[3306,3306,992],[3765,3765,1024]],r:.089,net:'KeyCare Start',sp:100,d:.25,ch:'state',gp:1,dg:.4,day:'Day-to-day cover through your nominated KeyCare Start GP'},
+{n:'KeyCare Start Regional',s:'KeyCare',kb:[10950,16550,25150],kc:[[1278,1278,769],[1932,1932,869],[3011,3011,922],[3430,3430,961]],r:.089,net:'KeyCare Start Regional',sp:100,d:.25,ch:'state',gp:1,dg:.8,day:'Day-to-day cover via KeyCare Online Practice referral and a nominated regional GP'}];
+
+const SPF={100:0,200:.6,300:1};
+const Q=[
+{t:'I want to be able to use any private hospital, not only a set network.',w:1.2,f:p=>p.net?0:1,hi:'any private hospital',lo:'network hospitals only'},
+{t:'I\'m happy to use a set list of hospitals if it lowers my monthly cost.',w:.8,f:p=>p.net?1:0,hi:'a hospital network that keeps the price down',lo:'open hospital choice, which costs more'},
+{t:'I want my medical aid to pay for everyday things like GP visits and kids\' medicine.',w:1.2,f:p=>p.d,hi:'more day-to-day cover',lo:'little day-to-day cover'},
+{t:'I\'d rather pay for day-to-day costs myself and keep my monthly premium low.',w:.8,f:p=>1-p.d,hi:'lean day-to-day cover that keeps the price down',lo:'day-to-day cover built into the price'},
+{t:'We see specialists, like a paediatrician or gynae, often and want them paid at higher rates.',w:1,f:p=>SPF[p.sp],hi:'specialists paid at a higher rate',lo:'specialists paid at the base rate, so gaps are likelier'},
+{t:'Someone in our family needs medicine every month for an ongoing condition.',w:1,one:1,f:p=>CH[p.ch][0],hi:'broader chronic medicine cover',lo:'narrower chronic medicine cover'},
+{t:'We\'re planning fertility treatment, like IVF, in the next few years.',w:1.5,one:1,f:p=>p.art?1:0,hi:'Assisted Reproductive Therapy included',lo:'no fertility treatment benefit listed'},
+{t:'I\'m comfortable seeing a GP by video and managing things in an app.',w:.7,f:p=>p.dg,hi:'an app-first, virtual GP style',lo:'a less app-centred style'},
+{t:'I\'m fine choosing one GP and seeing them for almost everything.',w:.7,f:p=>p.gp?1:.5,hi:'one nominated GP for most care',lo:'no nominated-GP rule'},
+{t:'My kids are active and I want cover for injuries and casualty visits.',w:.8,one:1,f:p=>p.ki?1:p.cc?.7:.2,hi:'child injury or casualty cover',lo:'little child injury or casualty cover'},
+{t:'I\'d accept paying an amount upfront for planned hospital stays if it saves me each month.',w:.7,f:p=>p.up?1:.5,hi:'upfront payment on some planned admissions',lo:'no upfront payment rule'},
+{t:'Having a savings pot I control for day-to-day spending matters to me.',w:.9,f:p=>Math.sqrt((p.msa||0)/40320),hi:'a savings account you control',lo:'little or no savings account'},
+{t:'The lowest possible monthly premium matters more to me than extra benefits.',w:1.5,f:(p,c)=>c,hi:'one of the cheaper options for your family',lo:'pricier than most options'}];
+const OPT=['Strongly agree','Agree','Not sure','Disagree','Strongly disagree'],VAL=[2,1,0,-1,-2];
+const PROV=['Western Cape','Eastern Cape','KwaZulu-Natal','Northern Cape','Gauteng','Free State','Limpopo','Mpumalanga','North West'],COAST=4;
+
+
+let S={};const V=document.getElementById('view');
+const fmt=n=>Math.round(n).toLocaleString('en-ZA').replace(/ |\s/g,',')+' rand';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const go=f=>{document.onkeydown=null;f();V.scrollTop=0;window.scrollTo(0,0)};
+const fam=()=>`${S.adults} adult${S.adults>1?'s':''}${S.kids?' and '+S.kids+(S.kids>=5?'+':'')+' child'+(S.kids>1?'ren':''):''}`;
+const topbar=(back)=>`<div class="top"><button class="icon-btn" id="bk" aria-label="Back">←</button><button class="badge" id="rs">Start over</button></div>`;
+function bindTop(back){document.getElementById('bk').onclick=back;document.getElementById('rs').onclick=()=>{S={};go(welcome)}}
+
+function price(p){let base,est=false,band='';
+  if(p.kc){let i=0;const inc=S.income;if(inc==null){i=p.kc.length-1;band='in the top band (no income given)'}else{while(i<p.kb.length&&inc>p.kb[i])i++;band=i===0?'up to '+fmt(p.kb[0]):i>=p.kb.length?'above '+fmt(p.kb[p.kb.length-1]):fmt(p.kb[i-1]+1)+' to '+fmt(p.kb[i])}
+    base=p.kc[i].map(v=>Math.round(v*(1+p.r)));est=true}
+  else base=[0,1,2].map(k=>{if(p.c27&&p.c27[k])return p.c27[k];est=true;return Math.round(p.c26[k]*(1+p.r))});
+  const kids=Math.min(S.kids,3);return {m:base[0],a:base[1],c:base[2],tot:base[0]+(S.adults-1)*base[1]+kids*base[2],est,band}}
+
+function welcome(){V.id='splash';V.innerHTML=`<div class="logo"><svg class="pop" viewBox="0 0 120 110" aria-hidden="true"><use href="#mark"/></svg>
+<b class="pop" style="--d:.15s">Medi Match</b><span class="byline pop" style="--d:.25s">Mom club’s guide to Discovery</span></div>
+<button class="enter pop" style="--d:.4s" id="b1">Tap to start</button>
+<p class="splashnote">Independent tool, not affiliated with Discovery Health. Not financial advice. Nothing you enter is saved.</p>`;
+document.getElementById('b1').onclick=()=>{S.cheap=0;go(family)}}
+
+function family(){V.id='view';S={cheap:S.cheap||0,adults:S.adults||1,kids:S.kids??1,preg:S.preg||0,prov:S.prov??'',income:S.income??null,budget:S.budget??null,a:S.a||[],i:0};
+const seg=(id,vals,cur,lab,cls='')=>`<div class="seg ${cls}" id="${id}">${vals.map(v=>`<button type="button" data-v="${v}" aria-pressed="${v==cur}">${lab?lab(v):v}</button>`).join('')}</div>`;
+V.innerHTML=`${topbar()}<div><h2>About your family</h2></div>
+<div class="field"><span class="lbl">Adults on the plan</span>${seg('ad',[1,2],S.adults,null,'s2')}</div>
+<div class="field"><span class="lbl">Children on the plan</span>${seg('kd',[0,1,2,3,4,5],S.kids,v=>v==5?'5+':v)}</div>
+<div class="field"><span class="lbl">Pregnant or planning a baby?</span>${seg('pg',[1,0],S.preg,v=>v?'Yes':'No','s2')}</div>
+<div class="field"><label for="pv">Province you live in</label><select id="pv"><option value="">Choose…</option>${PROV.map((p,i)=>`<option value="${i}" ${S.prov===String(i)?'selected':''}>${p}</option>`).join('')}</select></div>
+<div class="field"><label for="in">Household income a month (optional)</label><input id="in" inputmode="numeric" placeholder="e.g. 18000" value="${S.income??''}"></div>
+<div class="field"><label for="bd">Most you'd pay a month (optional)</label><input id="bd" inputmode="numeric" placeholder="e.g. 6000" value="${S.budget??''}"></div>
+<p class="err" id="err"></p><div class="spacer"></div>
+<button class="btn" id="nx">${S.cheap?'Show me the cheapest':'Next'}</button>`;
+bindTop(()=>go(welcome));
+const bind=(id,k)=>document.getElementById(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=+b.dataset.v;for(const x of document.querySelectorAll('#'+id+' button'))x.setAttribute('aria-pressed',x===b)};
+bind('ad','adults');bind('kd','kids');bind('pg','preg');
+document.getElementById('nx').onclick=()=>{const pv=document.getElementById('pv').value;if(pv===''){document.getElementById('err').textContent='Please choose your province.';return}
+S.prov=pv;const num=id=>{const v=document.getElementById(id).value.replace(/[^\d]/g,'');return v?+v:null};S.income=num('in');S.budget=num('bd');go(S.cheap?cheapest:question)}}
+
+function question(){V.id='view';const i=S.i,q=Q[i];
+V.innerHTML=`${topbar()}<div class="prog"><i style="width:${(i/Q.length)*100}%"></i></div>
+<div class="qmeta"><span class="tag">Statement ${i+1} of ${Q.length}</span></div>
+<p class="q">${esc(q.t)}</p>
+<div class="opts" id="op">${OPT.map((o,k)=>`<button type="button" class="opt" data-k="${k}" aria-pressed="${S.a[i]===VAL[k]}">${o}</button>`).join('')}</div>
+<p class="keyhint">Tip: press 1 to 5 to answer.</p><div class="spacer"></div>
+<button class="link" id="ch">Stop with the games – tell me the cheapest one</button>`;
+const pick=k=>{S.a[i]=VAL[k];if(i<Q.length-1){S.i++;go(question)}else go(results)};
+bindTop(()=>{if(i===0)go(family);else{S.i--;go(question)}});
+document.getElementById('op').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.k)};
+document.getElementById('ch').onclick=()=>{S.cheap=1;go(cheapest)};
+document.onkeydown=e=>{if(/^[1-5]$/.test(e.key))pick(+e.key-1)}}
+
+function score(){const coastal=+S.prov<COAST;
+const list=P.filter(p=>coastal||!p.coast).map(p=>({p,pr:price(p)}));
+const lo=Math.min(...list.map(x=>x.pr.tot)),hi=Math.max(...list.map(x=>x.pr.tot));
+for(const x of list){let s=0,mn=0,mx=0;x.parts=[];const cheap=hi>lo?1-(x.pr.tot-lo)/(hi-lo):1;
+  Q.forEach((q,k)=>{let a=S.a[k]||0;if(q.one&&a<0)a=0;const v=a*(q.f(x.p,cheap)-.5)*q.w,r=Math.abs(a)*q.w/2;s+=v;mn-=r;mx+=r;x.parts.push([v,q.f(x.p,cheap)>=.5?q.hi:q.lo])});
+  x.pct=mx>mn?Math.round(100*(s-mn)/(mx-mn)):50;x.over=S.budget!=null&&x.pr.tot>S.budget}
+list.sort((a,b)=>(a.over-b.over)||(b.pct-a.pct)||(a.pr.tot-b.pr.tot));return {list,coastal}}
+
+const short=n=>n.replace(' (hospital plan)','');
+function proscons(x){const p=x.p,pr=[],co=[];
+ if(!p.net)pr.push('Any private hospital');else co.push(p.net+' hospitals only');
+ if(p.sp>=200)pr.push('Specialists paid up to '+p.sp+'%');else co.push('Specialists at base rate');
+ if(p.msa)pr.push('Savings account: '+fmt(p.msa)+'/yr');
+ if(p.d>=.5)pr.push('Strong day-to-day cover');else if(p.d===0)co.push('No day-to-day cover');else if(!p.msa)co.push('Limited day-to-day cover');
+ if(p.dg===1&&p.d>0)pr.push('Unlimited app/Smart GP visits');
+ if(p.ch==='adl')pr.push('Broad chronic medicine cover');
+ if(p.art)pr.push('Fertility treatment (ART) cover');
+ if(p.xp)pr.push(...p.xp);
+ if(p.ki)pr.push('Kids injury cover');else if(p.cc)pr.push('Child casualty visits');
+ if(p.up)co.push('Upfront fee on some planned stays');
+ if(p.neo)co.push('Newborn hospital cover capped');
+ if(p.gp)co.push('Must use one nominated GP');
+ if(p.ch==='state')co.push('Chronic meds via state/network');
+ if(p.kc)co.push('Price depends on income');
+ const lo=S._lo,hi=S._hi;if(lo!=null&&hi>lo){const r=(x.pr.tot-lo)/(hi-lo);if(r<.15)pr.unshift('One of the cheapest');else if(r>.6)co.unshift('Pricier than most')}
+ return [pr.slice(0,4),co.slice(0,4)]}
+function flipcard(x,r,label){const [pr,co]=proscons(x),first=r===1;
+return `<div class="flip" role="button" tabindex="0" aria-pressed="false" aria-label="${esc(x.p.n)}: tap to see pros and cons"><div class="fin">
+<div class="face front ${first?'hot':''}"><span class="chiplab">${label}</span>
+<b class="fname">${esc(x.p.n)}</b><span class="fser">${esc(short(x.p.s))}${x.p.nw?' · new':''}</span>
+<span class="fcost">${fmt(x.pr.tot)}</span><span class="fper">a month in 2027</span>
+${S.cheap?'':`<span class="fpct"><span class="bar"><i style="width:${x.pct}%"></i></span><b>${x.pct}% match</b></span>`}
+<span class="ftags"><span class="btag ${x.pr.est?'est':''}">${x.pr.est?'Estimate':'2027 price'}</span>${x.over?'<span class="btag over">Over budget</span>':''}</span>
+<span class="fhint">Tap for pros and cons ↻</span></div>
+<div class="face back"><b class="fname sm2">${esc(x.p.n)}</b>
+<div class="pc"><span class="pch ok">Pros</span>${pr.map(t=>`<span class="pi"><i class="ok">✓</i>${esc(t)}</span>`).join('')}</div>
+<div class="pc"><span class="pch no">Cons</span>${co.length?co.map(t=>`<span class="pi"><i class="no">✗</i>${esc(t)}</span>`).join(''):'<span class="pi muted">None major</span>'}</div>
+<span class="fhint">${fmt(x.pr.tot*12)} a year · tap to flip back</span></div></div></div>`}
+function deck(items){return `<div class="deck" id="deck">${items.map((h,i)=>i?h.replace('<div class="flip"','<div class="flip" hidden'):h).join('')}</div>
+<div class="dnav"><button type="button" id="dp" aria-label="Previous plan">←</button><span id="dc">1 of ${items.length}</span><button type="button" id="dn" aria-label="Next plan">→</button></div>`}
+function bindDeck(){const cards=[...document.getElementById('deck').children],dp=document.getElementById('dp'),dn=document.getElementById('dn'),dc=document.getElementById('dc');let cur=0;
+ const flip=c=>{const on=c.classList.toggle('on');c.setAttribute('aria-pressed',on)};
+ const show=n=>{cur=Math.max(0,Math.min(cards.length-1,n));cards.forEach((c,i)=>{c.hidden=i!==cur;c.classList.remove('on');c.setAttribute('aria-pressed','false')});dc.textContent=(cur+1)+' of '+cards.length;dp.disabled=cur===0;dn.disabled=cur===cards.length-1};
+ cards.forEach(c=>{c.onclick=()=>flip(c);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip(c)}};
+  let x0=null;c.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});c.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50){e.preventDefault();show(cur+(dx<0?1:-1))}})});
+ cards.forEach(c=>c.hidden=false);const mh=Math.max(...cards.map(c=>c.offsetHeight));cards.forEach(c=>c.querySelector('.fin').style.minHeight=mh+'px');
+ dp.onclick=()=>show(cur-1);dn.onclick=()=>show(cur+1);
+ document.onkeydown=e=>{if(e.key==='ArrowRight')show(cur+1);else if(e.key==='ArrowLeft')show(cur-1)};show(0)}
+function slim(x,r){return `<div class="slim"><span class="rank">${r}</span><span class="nm"><b>${esc(x.p.n)}</b>${S.cheap?'':`<span class="bar"><i style="width:${x.pct}%"></i></span>`}</span>
+<span class="rt"><b>${fmt(x.pr.tot)}</b><span>${S.cheap?'':x.pct+'% · '}${x.pr.est?'est.':'2027'}</span></span></div>`}
+function share(){const url=location.href.split('#')[0];return `<div class="row2"><button class="btn ghost" id="cp">Copy link</button><a class="btn wa ghost" href="https://wa.me/?text=${encodeURIComponent('Find your Discovery plan with Medi Match: '+url)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.6-.1 1.2z"/></svg>WhatsApp</a></div><span class="sm muted" id="cpm"></span>`}
+function bindShare(){document.getElementById('cp').onclick=async()=>{const m=document.getElementById('cpm');try{await navigator.clipboard.writeText(location.href.split('#')[0]);m.textContent='Link copied.'}catch(e){m.textContent='Copy the link from your address bar.'}}}
+const SRCS=`<details class="foot"><summary>Sources and method</summary><div class="srcs">
+<p>Plan features: Discovery's <a href="${SRC.cmp}">2027 plan comparison guide</a> and <a href="${SRC.bro}">2027 product brochure</a>.</p>
+<p>Prices: <a href="${SRC.c27}">2027 contribution table</a> where published. "Estimate" means the <a href="${SRC.c26}">2026 price</a> plus Discovery's announced increase for that plan (<a href="${SRC.faq}">2027 FAQ</a>).</p>
+<p>Match % shows how close a plan is to the best fit for your answers. Plans over budget rank lower. Discovery charges for up to three children.</p>
+<p>2027 prices await Council for Medical Schemes approval. Check your hospital and doctors are on the plan's network. Not financial advice.</p></div></details>`;
+function setRange(list){S._lo=Math.min(...list.map(x=>x.pr.tot));S._hi=Math.max(...list.map(x=>x.pr.tot))}
+function results(){V.id='view';S.cheap=0;const {list,coastal}=score(),top=list.slice(0,3);setRange(list);
+V.innerHTML=`${topbar()}<div><h2>Your top 3 plans</h2><p class="muted" style="margin-top:4px">${fam()} · tap a card to flip it</p></div>
+${deck(top.map((x,i)=>flipcard(x,i+1,i===0?'Best match':'#'+(i+1))))}
+${S.a[6]>0&&!top.some(x=>x.p.art)?'<div class="notebox">Only Executive and Comprehensive plans cover fertility treatment.</div>':''}
+<details><summary>All ${list.length} plans</summary><div class="stack" style="margin-top:10px">${list.map((x,i)=>slim(x,i+1)).join('')}</div></details>
+<button class="btn ghost" id="cg">Just show me the cheapest</button>${share()}${SRCS}`;
+bindTop(()=>{S.i=Q.length-1;go(question)});document.getElementById('cg').onclick=()=>{S.cheap=1;go(cheapest)};bindShare();bindDeck()}
+function cheapest(){V.id='view';S.cheap=1;const coastal=+S.prov<COAST;
+const list=P.filter(p=>coastal||!p.coast).map(p=>({p,pr:price(p),parts:[],pct:0,over:false})).sort((a,b)=>a.pr.tot-b.pr.tot);setRange(list);
+V.innerHTML=`${topbar()}<div><h2>Cheapest 3 plans</h2><p class="muted" style="margin-top:4px">${fam()} · cheapest means least cover</p></div>
+${deck(list.slice(0,3).map((x,i)=>flipcard(x,i+1,i===0?'Cheapest':'#'+(i+1))))}
+<details><summary>All ${list.length} plans by price</summary><div class="stack" style="margin-top:10px">${list.map((x,i)=>slim(x,i+1)).join('')}</div></details>
+<button class="btn" id="qz">Find my best fit instead</button>${share()}${SRCS}`;
+bindTop(()=>go(family));document.getElementById('qz').onclick=()=>{S.cheap=0;S.i=0;go(question)};bindShare();bindDeck()}
+
+welcome();
+}
+</script>
+</body>
+</html>
