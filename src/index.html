@@ -49,7 +49,7 @@ p{margin:0}.muted{color:var(--muted)}.sm{font-size:.82rem}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--brand-deep);outline-offset:2px}
 .spacer{flex:1}.stack{display:grid;gap:10px}
 /* splash */
-#splash{background:var(--brand);color:var(--brand-ink);justify-content:center;align-items:center;text-align:center}
+#splash,#done{background:var(--brand);color:var(--brand-ink);justify-content:center;align-items:center;text-align:center}
 .logo{display:grid;justify-items:center;gap:12px}
 .logo svg{width:120px;height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.18))}
 .logo b{font-size:1.9rem;font-weight:700}
@@ -57,6 +57,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .enter{margin-top:36px;font:700 1.05rem var(--f);background:var(--screen);color:var(--brand-deep);border:0;border-radius:999px;padding:14px 44px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.12);min-height:50px}
 .cheapbtn{margin-top:14px;background:none;border:0;color:var(--brand-ink);font:700 .92rem var(--f);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px;min-height:44px;max-width:30ch}
 #splash{position:relative;padding-bottom:max(120px,24vh)}
+#done .logo svg{width:84px}#done .logo b{font-size:1.6rem}
+#done .shr{display:grid;gap:10px;width:100%;max-width:340px;margin-top:28px}
+#done .shr .btn{background:var(--screen);color:var(--brand-deep);box-shadow:none}
+#done .shr .wa svg{fill:#25D366}
+#done #cpm{color:var(--brand-ink);opacity:.9;min-height:1.2em}
+#done .foot{color:var(--brand-ink);margin-top:22px;max-width:340px;width:100%}
+#done .foot summary{color:var(--brand-ink)}
+#done .srcs{color:var(--brand-ink)}#done .srcs a{color:var(--brand-ink);text-decoration:underline}
+#done .again{margin-top:14px;background:none;border:0;color:var(--brand-ink);font:700 .92rem var(--f);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
 .splashnote{position:absolute;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));margin:0 auto;font-size:.74rem;opacity:.85;max-width:32ch;padding:0 16px}
 /* fields */
 .field{display:grid;gap:6px}
@@ -170,8 +179,8 @@ details summary::after{content:" ›"}details[open] summary::after{content:" ⌄
   .ws-note{font-size:.9rem;opacity:.92;max-width:30ch;margin-top:auto}
   .screen{grid-column:2;grid-row:1;overflow-y:auto;padding:40px clamp(32px,5vw,64px) 36px}
   .screen>*{width:100%;max-width:600px;margin-inline:auto}
-  #splash{grid-column:1/-1}#splash>*{width:auto}
-  .phone:has(#splash:not([hidden])) .webside{display:none}
+  #splash,#done{grid-column:1/-1}#splash>*,#done>*{width:auto}
+  .phone:has(#splash) .webside,.phone:has(#done) .webside{display:none}
   h1{font-size:2.1rem}h2{font-size:1.6rem}.q{font-size:1.65rem}
   .opt:hover{border-color:var(--brand)}.keyhint{display:block}}
 </style>
@@ -349,7 +358,12 @@ function bindDeck(){const cards=[...document.getElementById('deck').children],dp
  document.onkeydown=e=>{if(e.key==='ArrowRight')show(cur+1);else if(e.key==='ArrowLeft')show(cur-1)};show(0)}
 function slim(x,r){return `<div class="slim"><span class="rank">${r}</span><span class="nm"><b>${esc(x.p.n)}</b>${S.cheap?'':`<span class="bar"><i style="width:${x.pct}%"></i></span>`}</span>
 <span class="rt"><b>${fmt(x.pr.tot)}</b><span>${S.cheap?'':x.pct+'% · '}${x.pr.est?'est.':'2027'}</span></span></div>`}
-function share(){const url=location.href.split('#')[0];return `<div class="row2"><button class="btn ghost" id="cp">Copy link</button><a class="btn wa ghost" href="https://wa.me/?text=${encodeURIComponent('Find your Discovery plan with Medi Match: '+url)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.6-.1 1.2z"/></svg>WhatsApp</a></div><span class="sm muted" id="cpm"></span>`}
+function share(){return `<button class="btn" id="fin">Done – share Medi Match</button>`}
+function done(){V.id='done';const url=location.href.split('#')[0],back=S.cheap?cheapest:results;
+V.innerHTML=`<div class="logo"><svg class="pop" viewBox="0 0 120 110" aria-hidden="true"><use href="#mark"/></svg><b class="pop" style="--d:.1s">Know a mom choosing a plan?</b><span class="byline pop" style="--d:.2s">Send her Medi Match.</span></div>
+<div class="shr pop" style="--d:.3s"><button class="btn" id="cp">Copy link</button><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent('Find your Discovery plan with Medi Match: '+url)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.6-.1 1.2z"/></svg>WhatsApp</a><span class="sm" id="cpm"></span></div>
+${SRCS}<button class="again" id="bkr">← Back to my plans</button>`;
+bindShare();document.getElementById('bkr').onclick=()=>go(back)}
 function bindShare(){document.getElementById('cp').onclick=async()=>{const m=document.getElementById('cpm');try{await navigator.clipboard.writeText(location.href.split('#')[0]);m.textContent='Link copied.'}catch(e){m.textContent='Copy the link from your address bar.'}}}
 const SRCS=`<details class="foot"><summary>Sources and method</summary><div class="srcs">
 <p>Plan features: Discovery's <a href="${SRC.cmp}">2027 plan comparison guide</a> and <a href="${SRC.bro}">2027 product brochure</a>.</p>
@@ -362,15 +376,15 @@ V.innerHTML=`${topbar()}<div><h2>Your top 3 plans</h2><p class="muted" style="ma
 ${deck(top.map((x,i)=>flipcard(x,i+1,i===0?'Best match':'#'+(i+1))))}
 ${S.a[6]>0&&!top.some(x=>x.p.art)?'<div class="notebox">Only Executive and Comprehensive plans cover fertility treatment.</div>':''}
 <details><summary>All ${list.length} plans</summary><div class="stack" style="margin-top:10px">${list.map((x,i)=>slim(x,i+1)).join('')}</div></details>
-<button class="btn ghost" id="cg">Just show me the cheapest</button>${share()}${SRCS}`;
-bindTop(()=>{S.i=Q.length-1;go(question)});document.getElementById('cg').onclick=()=>{S.cheap=1;go(cheapest)};bindShare();bindDeck()}
+<button class="btn ghost" id="cg">Just show me the cheapest</button>${share()}`;
+bindTop(()=>{S.i=Q.length-1;go(question)});document.getElementById('cg').onclick=()=>{S.cheap=1;go(cheapest)};document.getElementById('fin').onclick=()=>go(done);bindDeck()}
 function cheapest(){V.id='view';S.cheap=1;const coastal=+S.prov<COAST;
 const list=P.filter(p=>coastal||!p.coast).map(p=>({p,pr:price(p),parts:[],pct:0,over:false})).sort((a,b)=>a.pr.tot-b.pr.tot);setRange(list);
 V.innerHTML=`${topbar()}<div><h2>Cheapest 3 plans</h2><p class="muted" style="margin-top:4px">${fam()} · cheapest means least cover</p></div>
 ${deck(list.slice(0,3).map((x,i)=>flipcard(x,i+1,i===0?'Cheapest':'#'+(i+1))))}
 <details><summary>All ${list.length} plans by price</summary><div class="stack" style="margin-top:10px">${list.map((x,i)=>slim(x,i+1)).join('')}</div></details>
-<button class="btn" id="qz">Find my best fit instead</button>${share()}${SRCS}`;
-bindTop(()=>go(family));document.getElementById('qz').onclick=()=>{S.cheap=0;S.i=0;go(question)};bindShare();bindDeck()}
+<button class="btn" id="qz">Find my best fit instead</button>${share()}`;
+bindTop(()=>go(family));document.getElementById('qz').onclick=()=>{S.cheap=0;S.i=0;go(question)};document.getElementById('fin').onclick=()=>go(done);bindDeck()}
 
 welcome();
 }
