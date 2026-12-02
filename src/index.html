@@ -85,6 +85,17 @@ select:focus,input:focus{outline:none;border-color:var(--brand)}
 .opt[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft)}
 .opt[aria-pressed="true"]::after{content:"✓";color:var(--brand-deep);font-weight:800}
 .keyhint{display:none;font-size:.78rem;color:var(--muted)}
+/* path + picker */
+.path{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--field);border:2px solid transparent;border-radius:16px;padding:16px;cursor:pointer;font:inherit;color:inherit;width:100%}
+.path:hover{border-color:var(--brand)}
+.path .ico{width:48px;height:48px;border-radius:12px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-size:1.3rem;font-weight:800}
+.path b{display:block;font-size:1.02rem}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.ptile{background:var(--field);border:2px solid transparent;border-radius:14px;padding:14px 10px;text-align:center;cursor:pointer;font:inherit;color:inherit;min-height:56px}
+.ptile b{font-size:.9rem;line-height:1.2}
+.ptile[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft)}
+.ptile:last-child:nth-child(odd){grid-column:span 2}
+.hero-score .lab{font-size:.95rem}
 /* flip cards */
 .deck{display:grid;touch-action:pan-y}
 .flip{perspective:1200px;cursor:pointer;outline:none;display:grid;-webkit-tap-highlight-color:transparent}
@@ -273,24 +284,24 @@ function welcome(){V.id='splash';V.innerHTML=`<div class="logo"><svg class="pop"
 <b class="pop" style="--d:.15s">Medi Match</b><span class="byline pop" style="--d:.25s">Mom club’s guide to Discovery</span></div>
 <button class="enter pop" style="--d:.4s" id="b1">Tap to start</button>
 <p class="splashnote">Independent tool, not affiliated with Discovery Health. Not financial advice. Nothing you enter is saved.</p>`;
-document.getElementById('b1').onclick=()=>{S.cheap=0;go(family)}}
+document.getElementById('b1').onclick=()=>go(paths)}
 
-function family(){V.id='view';S={cheap:S.cheap||0,adults:S.adults||1,kids:S.kids??1,preg:S.preg||0,prov:S.prov??'',income:S.income??null,budget:S.budget??null,a:S.a||[],i:0};
+function family(){V.id='view';S={mode:S.mode||'find',pick:S.pick||[],cheap:S.cheap||0,adults:S.adults||1,kids:S.kids??1,preg:S.preg||0,prov:S.prov??'',income:S.income??null,budget:S.budget??null,a:S.a||[],i:0};
 const seg=(id,vals,cur,lab,cls='')=>`<div class="seg ${cls}" id="${id}">${vals.map(v=>`<button type="button" data-v="${v}" aria-pressed="${v==cur}">${lab?lab(v):v}</button>`).join('')}</div>`;
 V.innerHTML=`${topbar()}<div><h2>About your family</h2></div>
 <div class="field"><span class="lbl">Adults on the plan</span>${seg('ad',[1,2],S.adults,null,'s2')}</div>
 <div class="field"><span class="lbl">Children on the plan</span>${seg('kd',[0,1,2,3,4,5],S.kids,v=>v==5?'5+':v)}</div>
 <div class="field"><span class="lbl">Pregnant or planning a baby?</span>${seg('pg',[1,0],S.preg,v=>v?'Yes':'No','s2')}</div>
-<div class="field"><label for="pv">Province you live in</label><select id="pv"><option value="">Choose…</option>${PROV.map((p,i)=>`<option value="${i}" ${S.prov===String(i)?'selected':''}>${p}</option>`).join('')}</select></div>
+<div class="field"><label for="pv">Province you live in${S.mode==='find'?'':' (optional)'}</label><select id="pv"><option value="">Choose…</option>${PROV.map((p,i)=>`<option value="${i}" ${S.prov===String(i)?'selected':''}>${p}</option>`).join('')}</select></div>
 <div class="field"><label for="in">Household income a month (optional)</label><input id="in" inputmode="numeric" placeholder="e.g. 18000" value="${S.income??''}"></div>
-<div class="field"><label for="bd">Most you'd pay a month (optional)</label><input id="bd" inputmode="numeric" placeholder="e.g. 6000" value="${S.budget??''}"></div>
+${S.mode==='find'?'':'<!--'}<div class="field"><label for="bd">Most you'd pay a month (optional)</label><input id="bd" inputmode="numeric" placeholder="e.g. 6000" value="${S.budget??''}"></div>${S.mode==='find'?'':'-->'}
 <p class="err" id="err"></p><div class="spacer"></div>
 <button class="btn" id="nx">${S.cheap?'Show me the cheapest':'Next'}</button>`;
-bindTop(()=>go(welcome));
+bindTop(()=>go(S.mode==='find'?paths:()=>picker(S.mode==='compare'?1:0)));
 const bind=(id,k)=>document.getElementById(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=+b.dataset.v;for(const x of document.querySelectorAll('#'+id+' button'))x.setAttribute('aria-pressed',x===b)};
 bind('ad','adults');bind('kd','kids');bind('pg','preg');
-document.getElementById('nx').onclick=()=>{const pv=document.getElementById('pv').value;if(pv===''){document.getElementById('err').textContent='Please choose your province.';return}
-S.prov=pv;const num=id=>{const v=document.getElementById(id).value.replace(/[^\d]/g,'');return v?+v:null};S.income=num('in');S.budget=num('bd');go(S.cheap?cheapest:question)}}
+document.getElementById('nx').onclick=()=>{const pv=document.getElementById('pv').value;if(pv===''&&S.mode==='find'){document.getElementById('err').textContent='Please choose your province.';return}
+S.prov=pv;const num=id=>{const el=document.getElementById(id);if(!el)return null;const v=el.value.replace(/[^\d]/g,'');return v?+v:null};S.income=num('in');S.budget=num('bd');go(S.mode==='know'?knowRes:S.mode==='compare'?compareRes:S.cheap?cheapest:question)}}
 
 function question(){V.id='view';const i=S.i,q=Q[i];
 V.innerHTML=`${topbar()}<div class="prog"><i style="width:${(i/Q.length)*100}%"></i></div>
@@ -336,7 +347,7 @@ return `<div class="flip" role="button" tabindex="0" aria-pressed="false" aria-l
 <div class="face front ${first?'hot':''}"><span class="chiplab">${label}</span>
 <b class="fname">${esc(x.p.n)}</b><span class="fser">${esc(short(x.p.s))}${x.p.nw?' · new':''}</span>
 <span class="fcost">${fmt(x.pr.tot)}</span><span class="fper">a month in 2027</span>
-${S.cheap?'':`<span class="fpct"><span class="bar"><i style="width:${x.pct}%"></i></span><b>${x.pct}% match</b></span>`}
+${x.pct==null?'':`<span class="fpct"><span class="bar"><i style="width:${x.pct}%"></i></span><b>${x.pct}% match</b></span>`}
 <span class="ftags"><span class="btag ${x.pr.est?'est':''}">${x.pr.est?'Estimate':'2027 price'}</span>${x.over?'<span class="btag over">Over budget</span>':''}</span>
 <span class="fhint">Tap for pros and cons ↻</span></div>
 <div class="face back"><b class="fname sm2">${esc(x.p.n)}</b>
@@ -344,7 +355,7 @@ ${S.cheap?'':`<span class="fpct"><span class="bar"><i style="width:${x.pct}%"></
 <div class="pc"><span class="pch no">Cons</span>${co.length?co.map(t=>`<span class="pi"><i class="no">✗</i>${esc(t)}</span>`).join(''):'<span class="pi muted">None major</span>'}</div>
 <span class="fhint">${fmt(x.pr.tot*12)} a year · tap to flip back</span></div></div></div>`}
 function deck(items){return `<div class="deck" id="deck">${items.map((h,i)=>i?h.replace('<div class="flip"','<div class="flip" hidden'):h).join('')}</div>
-<div class="dnav"><button type="button" id="dp" aria-label="Previous plan">←</button><span id="dc">1 of ${items.length}</span><button type="button" id="dn" aria-label="Next plan">→</button></div>`}
+<div class="dnav"${items.length<2?' hidden':''}><button type="button" id="dp" aria-label="Previous plan">←</button><span id="dc">1 of ${items.length}</span><button type="button" id="dn" aria-label="Next plan">→</button></div>`}
 function bindDeck(){const cards=[...document.getElementById('deck').children],dp=document.getElementById('dp'),dn=document.getElementById('dn'),dc=document.getElementById('dc');let cur=0;
  const flip=c=>{const on=c.classList.toggle('on');c.setAttribute('aria-pressed',on)};
  const show=n=>{cur=Math.max(0,Math.min(cards.length-1,n));cards.forEach((c,i)=>{c.hidden=i!==cur;c.classList.remove('on');c.setAttribute('aria-pressed','false')});dc.textContent=(cur+1)+' of '+cards.length;dp.disabled=cur===0;dn.disabled=cur===cards.length-1};
@@ -356,7 +367,7 @@ function bindDeck(){const cards=[...document.getElementById('deck').children],dp
 function slim(x,r){return `<div class="slim"><span class="rank">${r}</span><span class="nm"><b>${esc(x.p.n)}</b>${S.cheap?'':`<span class="bar"><i style="width:${x.pct}%"></i></span>`}</span>
 <span class="rt"><b>${fmt(x.pr.tot)}</b><span>${S.cheap?'':x.pct+'% · '}${x.pr.est?'est.':'2027'}</span></span></div>`}
 function share(){return `<button class="btn" id="fin">Done</button>`}
-function done(){V.id='done';const back=S.cheap?cheapest:results;
+function done(){V.id='done';const back=S.mode==='know'?knowRes:S.mode==='compare'?compareRes:S.cheap?cheapest:results;
 V.innerHTML=`<div class="logo"><svg class="pop" viewBox="0 0 120 110" aria-hidden="true"><use href="#mark"/></svg><b class="pop" style="--d:.1s">That's it, mama.</b><span class="byline pop" style="--d:.2s">Chat to Discovery or a broker before you switch.</span></div>
 ${SRCS}<button class="again" id="bkr">← Back to my plans</button><button class="again" id="rs2">Start over</button>`;
 document.getElementById('bkr').onclick=()=>go(back);document.getElementById('rs2').onclick=()=>{S={};go(welcome)}}
@@ -366,20 +377,66 @@ const SRCS=`<details class="foot"><summary>Sources and method</summary><div clas
 <p>Match % shows how close a plan is to the best fit for your answers. Plans over budget rank lower. Discovery charges for up to three children.</p>
 <p>2027 prices await Council for Medical Schemes approval. Check your hospital and doctors are on the plan's network. Not financial advice.</p></div></details>`;
 function setRange(list){S._lo=Math.min(...list.map(x=>x.pr.tot));S._hi=Math.max(...list.map(x=>x.pr.tot))}
-function results(){V.id='view';S.cheap=0;const {list,coastal}=score(),top=list.slice(0,3);setRange(list);
+function results(){V.id='view';S.cheap=0;S.mode='find';const {list,coastal}=score(),top=list.slice(0,3);setRange(list);
 V.innerHTML=`${topbar()}<div><h2>Your top 3 plans</h2><p class="muted" style="margin-top:4px">${fam()} · tap a card to flip it</p></div>
 ${deck(top.map((x,i)=>flipcard(x,i+1,i===0?'Best match':'#'+(i+1))))}
 ${S.a[6]>0&&!top.some(x=>x.p.art)?'<div class="notebox">Only Executive and Comprehensive plans cover fertility treatment.</div>':''}
 <details><summary>All ${list.length} plans</summary><div class="stack" style="margin-top:10px">${list.map((x,i)=>slim(x,i+1)).join('')}</div></details>
 <button class="btn ghost" id="cg">Just show me the cheapest</button>${share()}`;
 bindTop(()=>{S.i=Q.length-1;go(question)});document.getElementById('cg').onclick=()=>{S.cheap=1;go(cheapest)};document.getElementById('fin').onclick=()=>go(done);bindDeck()}
-function cheapest(){V.id='view';S.cheap=1;const coastal=+S.prov<COAST;
-const list=P.filter(p=>coastal||!p.coast).map(p=>({p,pr:price(p),parts:[],pct:0,over:false})).sort((a,b)=>a.pr.tot-b.pr.tot);setRange(list);
+function cheapest(){V.id='view';S.cheap=1;S.mode='find';const coastal=+S.prov<COAST;
+const list=P.filter(p=>coastal||!p.coast).map(p=>({p,pr:price(p),parts:[],pct:null,over:false})).sort((a,b)=>a.pr.tot-b.pr.tot);setRange(list);
 V.innerHTML=`${topbar()}<div><h2>Cheapest 3 plans</h2><p class="muted" style="margin-top:4px">${fam()} · cheapest means least cover</p></div>
 ${deck(list.slice(0,3).map((x,i)=>flipcard(x,i+1,i===0?'Cheapest':'#'+(i+1))))}
 <details><summary>All ${list.length} plans by price</summary><div class="stack" style="margin-top:10px">${list.map((x,i)=>slim(x,i+1)).join('')}</div></details>
 <button class="btn" id="qz">Find my best fit instead</button>${share()}`;
 bindTop(()=>go(family));document.getElementById('qz').onclick=()=>{S.cheap=0;S.i=0;go(question)};document.getElementById('fin').onclick=()=>go(done);bindDeck()}
+
+function paths(){V.id='view';S.cheap=0;
+const opt=(id,ico,t,d)=>`<button class="path" id="${id}"><span class="ico">${ico}</span><span><b>${t}</b><span class="sm muted">${d}</span></span></button>`;
+V.innerHTML=`${topbar()}<h2>How can we help?</h2><div class="stack">
+${opt('pk','✓',"I know which plan I'm choosing",'See its 2027 cost, pros and cons')}
+${opt('pf','?','Help me find a plan','13 quick statements, then your top 3')}
+${opt('pc','⇄','Compare my selected plans',"What you'd gain and give up")}</div>`;
+bindTop(()=>go(welcome));
+document.getElementById('pk').onclick=()=>{S.mode='know';S.pick=[];go(()=>picker(0))};
+document.getElementById('pf').onclick=()=>{S.mode='find';go(family)};
+document.getElementById('pc').onclick=()=>{S.mode='compare';S.pick=[];go(()=>picker(0))}}
+function picker(step){V.id='view';const cmp=S.mode==='compare',ex=cmp&&step===1?S.pick[0]:-1;
+const title=!cmp?'Which plan?':step===0?'Your current plan':'Plan you’re considering';
+let html='',ser='';P.forEach((p,i)=>{if(i===ex)return;if(p.s!==ser){if(ser)html+='</div>';ser=p.s;html+=`<span class="secth">${esc(short(p.s))}</span><div class="pgrid">`}
+ html+=`<button type="button" class="ptile" data-i="${i}" aria-pressed="${S.pick[step]===i}"><b>${esc(p.n)}</b></button>`});html+='</div>';
+V.innerHTML=`${topbar()}${cmp?`<div class="prog"><i style="width:${step?50:0}%"></i></div><span class="tag">Step ${step+1} of 2</span>`:''}<h2>${title}</h2><div class="stack" id="pl">${html}</div>`;
+bindTop(()=>go(cmp&&step===1?()=>picker(0):paths));
+document.getElementById('pl').onclick=e=>{const b=e.target.closest('.ptile');if(!b)return;S.pick[step]=+b.dataset.i;go(cmp&&step===0?()=>picker(1):family)}}
+function knowRes(){V.id='view';S.mode='know';S.cheap=0;const all=P.map(p=>({p,pr:price(p)}));setRange(all);
+const x={p:P[S.pick[0]],pr:price(P[S.pick[0]]),pct:null,over:false},warn=x.p.coast&&S.prov!==''&&+S.prov>=COAST;
+V.innerHTML=`${topbar()}<div><h2>Your chosen plan</h2><p class="muted" style="margin-top:4px">${fam()} · tap the card to flip it</p></div>
+${deck([flipcard(x,1,'Your pick')])}${warn?'<div class="notebox">Coastal plans only cover hospitals in the four coastal provinces.</div>':''}
+<button class="btn ghost" id="cw">Compare it with another plan</button>${share()}`;
+bindTop(()=>go(family));document.getElementById('cw').onclick=()=>{S.mode='compare';go(()=>picker(1))};document.getElementById('fin').onclick=()=>go(done);bindDeck()}
+function diff(a,b){const g=[],l=[];
+ if(a.net&&!b.net)g.push('Any private hospital');else if(!a.net&&b.net)l.push('Any private hospital ('+b.net+' network only)');else if(a.net!==b.net)l.push('Hospital list changes to '+b.net+' network');
+ if(b.sp>a.sp)g.push('Specialists paid up to '+b.sp+'% (was '+a.sp+'%)');else if(b.sp<a.sp)l.push('Specialists paid up to '+b.sp+'% (was '+a.sp+'%)');
+ const m=(b.msa||0)-(a.msa||0);if(m>0)g.push((a.msa?'Bigger savings account: +':'Savings account: ')+fmt(m)+'/yr');else if(m<0)l.push(b.msa?'Smaller savings account: −'+fmt(-m)+'/yr':'No savings account (was '+fmt(a.msa)+'/yr)');
+ if(b.d-a.d>=.15)g.push('More day-to-day cover');else if(a.d-b.d>=.15)l.push(b.d===0?'No day-to-day cover':'Less day-to-day cover');
+ const ca=CH[a.ch][0],cb=CH[b.ch][0];if(cb>ca)g.push('Broader chronic medicine cover');else if(cb<ca)l.push('Narrower chronic medicine cover');
+ if(b.art&&!a.art)g.push('Fertility treatment (ART) cover');else if(a.art&&!b.art)l.push('Fertility treatment (ART) cover');
+ const k=p=>p.ki?2:p.cc?1:0;if(k(b)>k(a))g.push(b.ki?'Kids injury cover':'Child casualty visits');else if(k(b)<k(a))l.push(a.ki?'Kids injury cover':'Child casualty visits');
+ const sg=p=>p.dg===1&&p.d>0;if(sg(b)&&!sg(a))g.push('Unlimited Smart GP visits');else if(sg(a)&&!sg(b))l.push('Unlimited Smart GP visits');
+ if(b.up&&!a.up)l.push('Upfront fee on some planned stays');else if(a.up&&!b.up)g.push('No upfront fee on planned stays');
+ if(b.neo&&!a.neo)l.push('Newborn hospital cover capped at 75,450 rand');else if(a.neo&&!b.neo)g.push('No cap on newborn hospital cover');
+ if(b.gp&&!a.gp)l.push('Must use one nominated GP');else if(a.gp&&!b.gp)g.push('Free choice of GP');
+ if(b.xp)b.xp.forEach(t=>g.push(t));return [g,l]}
+function compareRes(){V.id='view';S.mode='compare';S.cheap=0;const A=P[S.pick[0]],B=P[S.pick[1]],pa=price(A),pb=price(B),dl=pb.tot-pa.tot,[g,l]=diff(A,B);
+const head=dl<0?'You’d save':dl>0?'You’d pay':'Same price';
+V.innerHTML=`${topbar()}<div><h2>If you switch</h2><p class="muted" style="margin-top:4px">${fam()} · 2027 prices</p></div>
+<div class="hero-score pop"><span class="lab">${esc(A.n)} → ${esc(B.n)}</span><span class="big">${dl?fmt(Math.abs(dl)):'0 rand'}</span><span class="per">${dl?(dl<0?'less':'more')+' a month · '+fmt(Math.abs(dl)*12)+' a year':'no change a month'}</span>
+<span class="conf">${fmt(pa.tot)} → ${fmt(pb.tot)}</span>${pa.est||pb.est?'<span class="btag est">Includes estimates</span>':''}</div>
+<div class="rcard"><span class="pch ok">You gain</span>${g.length?g.map(t=>`<span class="pi"><i class="ok">✓</i>${esc(t)}</span>`).join(''):'<span class="pi muted">Nothing major</span>'}</div>
+<div class="rcard"><span class="pch no">You give up</span>${l.length?l.map(t=>`<span class="pi"><i class="no">✗</i>${esc(t)}</span>`).join(''):'<span class="pi muted">Nothing major</span>'}</div>
+<button class="btn ghost" id="sw">Swap the two plans</button>${share()}`;
+bindTop(()=>go(family));document.getElementById('sw').onclick=()=>{S.pick=[S.pick[1],S.pick[0]];go(compareRes)};document.getElementById('fin').onclick=()=>go(done)}
 
 welcome();
 }
