@@ -27,15 +27,15 @@
    LAYOUT: 420px phone frame; at 900px+ a mint side panel plus the screen, as in Ballot Match. */
 :root{color-scheme:light;
   --brand:#d92f35;--brand-ink:#ffffff;--brand-deep:#b3242a;--brand-soft:#fdeaea;
-  --ground:#d92f35;--screen:#ffffff;--field:#f3f4f5;--ink:#1d2a3a;--muted:#6f7a86;--rule:#eceff1;
+  --ground:#ffffff;--screen:#ffffff;--field:#f3f4f5;--ink:#1d2a3a;--muted:#6f7a86;--rule:#eceff1;
   --badge:#ffc93c;--badge-ink:#3a2a00;--warn:#9a4a12;
   --f:"Urbanist",system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{min-height:100%}
 body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f);font-size:15px;line-height:1.45;display:flex;justify-content:center;overflow-x:clip}
 [hidden]{display:none!important}
 .phone{width:100%;max-width:420px;min-height:100%;background:var(--screen);position:relative;display:flex;flex-direction:column}
-@media (min-width:520px){body{padding-block:28px;align-items:flex-start}
+@media (min-width:520px){body{padding-block:28px;align-items:flex-start;background:var(--brand)}
   .phone{min-height:820px;border-radius:40px;border:10px solid color-mix(in srgb,var(--screen) 70%,var(--brand));overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.15)}}
 .screen{flex:1;display:flex;flex-direction:column;padding:20px 22px 26px;gap:18px;min-height:0}
 h1,h2,h3{margin:0;font-weight:700;text-wrap:balance;line-height:1.15}
@@ -96,6 +96,11 @@ select:focus,input:focus{outline:none;border-color:var(--brand)}
 .ptile[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft)}
 .ptile:last-child:nth-child(odd){grid-column:span 2}
 .hero-score .lab{font-size:.95rem}
+.plist{display:grid;border:1.5px solid var(--rule);border-radius:14px;overflow:hidden}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--screen);border:0;border-bottom:1px solid var(--rule);padding:13px 16px;min-height:50px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.prow:last-child{border-bottom:0}.prow b{font-size:.98rem;font-weight:700}.prow span{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.prow:active,.prow:hover{background:var(--brand-soft)}
+input[type=search]{-webkit-appearance:none;appearance:none}
 /* flip cards */
 .deck{display:grid;touch-action:pan-y}
 .flip{perspective:1200px;cursor:pointer;outline:none;display:grid;-webkit-tap-highlight-color:transparent}
@@ -401,12 +406,17 @@ bindTop(()=>go(welcome));
 document.getElementById('pf').onclick=()=>{S.mode='find';go(family)};
 document.getElementById('pc').onclick=()=>{S.mode='compare';S.pick=[];go(()=>picker(0))}}
 function picker(step){V.id='view';const cmp=S.mode==='compare',ex=cmp&&step===1?S.pick[0]:-1;
-const title=!cmp?'Which plan?':step===0?'Your current plan':'Plan you’re considering';
-let html='',ser='';P.forEach((p,i)=>{if(i===ex)return;if(p.s!==ser){if(ser)html+='</div>';ser=p.s;html+=`<span class="secth">${esc(short(p.s))}</span><div class="pgrid">`}
- html+=`<button type="button" class="ptile" data-i="${i}" aria-pressed="${S.pick[step]===i}"><b>${esc(p.n)}</b></button>`});html+='</div>';
-V.innerHTML=`${topbar()}${cmp?`<div class="prog"><i style="width:${step?50:0}%"></i></div><span class="tag">Step ${step+1} of 2</span>`:''}<h2>${title}</h2><div class="stack" id="pl">${html}</div>`;
+const title=!cmp?'Which plan?':step===0?'What plan are you on now?':'Which plan are you considering?';
+V.innerHTML=`${topbar()}${cmp?`<div class="prog"><i style="width:${step?50:0}%"></i></div><span class="tag">Step ${step+1} of 2</span>`:''}<h2>${title}</h2>
+<input id="q" type="search" placeholder="Search plans, e.g. Coastal Saver" autocomplete="off" aria-label="Search plans">
+<div class="plist" id="pl"></div>`;
+const pl=document.getElementById('pl'),q=document.getElementById('q');
+const draw=()=>{const t=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ const hits=P.map((p,i)=>({p,i})).filter(o=>o.i!==ex&&t.every(w=>(o.p.n+' '+o.p.s).toLowerCase().includes(w)));
+ pl.innerHTML=hits.length?hits.map(o=>`<button type="button" class="prow" data-i="${o.i}"><b>${esc(o.p.n)}</b><span>${esc(short(o.p.s))}</span></button>`).join(''):'<p class="muted sm">No plan matches that. Try a shorter word.</p>'};
+q.oninput=draw;draw();
 bindTop(()=>go(cmp&&step===1?()=>picker(0):paths));
-document.getElementById('pl').onclick=e=>{const b=e.target.closest('.ptile');if(!b)return;S.pick[step]=+b.dataset.i;go(cmp&&step===0?()=>picker(1):family)}}
+pl.onclick=e=>{const b=e.target.closest('.prow');if(!b)return;S.pick[step]=+b.dataset.i;go(cmp&&step===0?()=>picker(1):family)}}
 function knowRes(){V.id='view';S.mode='know';S.cheap=0;const all=P.map(p=>({p,pr:price(p)}));setRange(all);
 const x={p:P[S.pick[0]],pr:price(P[S.pick[0]]),pct:null,over:false},warn=x.p.coast&&S.prov!==''&&+S.prov>=COAST;
 V.innerHTML=`${topbar()}<div><h2>Your chosen plan</h2><p class="muted" style="margin-top:4px">${fam()} · tap the card to flip it</p></div>
