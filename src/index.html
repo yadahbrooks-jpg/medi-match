@@ -395,11 +395,9 @@ bindTop(()=>go(family));document.getElementById('qz').onclick=()=>{S.cheap=0;S.i
 function paths(){V.id='view';S.cheap=0;
 const opt=(id,ico,t,d)=>`<button class="path" id="${id}"><span class="ico">${ico}</span><span><b>${t}</b><span class="sm muted">${d}</span></span></button>`;
 V.innerHTML=`${topbar()}<h2>How can we help?</h2><div class="stack">
-${opt('pk','✓',"I know which plan I'm choosing",'See its 2027 cost, pros and cons')}
 ${opt('pf','?','Help me find a plan','13 quick statements, then your top 3')}
 ${opt('pc','⇄','Compare my selected plans',"What you'd gain and give up")}</div>`;
 bindTop(()=>go(welcome));
-document.getElementById('pk').onclick=()=>{S.mode='know';S.pick=[];go(()=>picker(0))};
 document.getElementById('pf').onclick=()=>{S.mode='find';go(family)};
 document.getElementById('pc').onclick=()=>{S.mode='compare';S.pick=[];go(()=>picker(0))}}
 function picker(step){V.id='view';const cmp=S.mode==='compare',ex=cmp&&step===1?S.pick[0]:-1;
