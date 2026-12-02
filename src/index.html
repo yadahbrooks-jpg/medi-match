@@ -313,7 +313,7 @@ V.innerHTML=`${topbar()}<div class="prog"><i style="width:${(i/Q.length)*100}%">
 const pick=k=>{S.a[i]=VAL[k];if(i<Q.length-1){S.i++;go(question)}else go(results)};
 bindTop(()=>{if(i===0)go(family);else{S.i--;go(question)}});
 document.getElementById('op').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.k)};
-document.getElementById('ch').onclick=()=>{S.cheap=1;go(cheapest)};
+document.getElementById('ch').onclick=()=>{S.cheap=1;S.from='q';go(cheapest)};
 document.onkeydown=e=>{if(/^[1-5]$/.test(e.key))pick(+e.key-1)}}
 
 function score(){const coastal=+S.prov<COAST;
@@ -383,14 +383,14 @@ ${deck(top.map((x,i)=>flipcard(x,i+1,i===0?'Best match':'#'+(i+1))))}
 ${S.a[6]>0&&!top.some(x=>x.p.art)?'<div class="notebox">Only Executive and Comprehensive plans cover fertility treatment.</div>':''}
 <details><summary>All ${list.length} plans</summary><div class="stack" style="margin-top:10px">${list.map((x,i)=>slim(x,i+1)).join('')}</div></details>
 <button class="btn ghost" id="cg">Just show me the cheapest</button>${share()}`;
-bindTop(()=>{S.i=Q.length-1;go(question)});document.getElementById('cg').onclick=()=>{S.cheap=1;go(cheapest)};document.getElementById('fin').onclick=()=>go(done);bindDeck()}
+bindTop(()=>{S.i=Q.length-1;go(question)});document.getElementById('cg').onclick=()=>{S.cheap=1;S.from='r';go(cheapest)};document.getElementById('fin').onclick=()=>go(done);bindDeck()}
 function cheapest(){V.id='view';S.cheap=1;S.mode='find';const coastal=+S.prov<COAST;
 const list=P.filter(p=>coastal||!p.coast).map(p=>({p,pr:price(p),parts:[],pct:null,over:false})).sort((a,b)=>a.pr.tot-b.pr.tot);setRange(list);
-V.innerHTML=`${topbar()}<div><h2>Cheapest 3 plans</h2><p class="muted" style="margin-top:4px">${fam()} · cheapest means least cover</p></div>
+const fromR=S.from==='r';
+V.innerHTML=`<div><h2>Cheapest 3 plans</h2><p class="muted" style="margin-top:4px">${fam()} · cheapest means least cover</p></div>
 ${deck(list.slice(0,3).map((x,i)=>flipcard(x,i+1,i===0?'Cheapest':'#'+(i+1))))}
-<details><summary>All ${list.length} plans by price</summary><div class="stack" style="margin-top:10px">${list.map((x,i)=>slim(x,i+1)).join('')}</div></details>
-<button class="btn" id="qz">Find my best fit instead</button>${share()}`;
-bindTop(()=>go(family));document.getElementById('qz').onclick=()=>{S.cheap=0;S.i=0;go(question)};document.getElementById('fin').onclick=()=>go(done);bindDeck()}
+<button class="btn ghost" id="bkr2">← Back to ${fromR?'my results':'the questions'}</button>${share()}`;
+document.getElementById('bkr2').onclick=()=>{S.cheap=0;go(fromR?results:question)};document.getElementById('fin').onclick=()=>go(done);bindDeck()}
 
 function paths(){V.id='view';S.cheap=0;
 const opt=(id,ico,t,d)=>`<button class="path" id="${id}"><span class="ico">${ico}</span><span><b>${t}</b><span class="sm muted">${d}</span></span></button>`;
