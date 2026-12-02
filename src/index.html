@@ -124,6 +124,7 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 .r2i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--muted)}
 .t-ok .r2i{background:#2f9e6b}.t-mid .r2i{background:var(--badge);color:var(--badge-ink)}.t-bad .r2i{background:var(--brand)}
 .r2m{display:grid;gap:1px}.r2m b{font-size:.98rem;line-height:1.2}
+.r2p small{display:block;font-size:.72rem;font-weight:600;color:var(--muted)}
 .r2p{font-size:1.15rem;font-weight:800;text-align:right;max-width:9ch;line-height:1.15}.t-bad .r2p{color:var(--brand-deep)}
 .nd summary{font-size:.88rem}
 .nl{list-style:none;margin:8px 0 0;padding:0;border:1.5px solid var(--rule);border-radius:12px;overflow:hidden}
@@ -330,11 +331,11 @@ V.innerHTML=`${topbar()}<div><h2>About your family</h2></div>
 ${S.mode==='find'?'':'<!--'}<div class="field"><label for="bd">Most you'd pay a month (optional)</label><input id="bd" inputmode="numeric" placeholder="e.g. 6000" value="${S.budget??''}"></div>${S.mode==='find'?'':'-->'}
 <p class="err" id="err"></p><div class="spacer"></div>
 <button class="btn" id="nx">${S.cheap?'Show me the cheapest':'Next'}</button>`;
-bindTop(()=>go(S.mode==='find'||S.mode==='cheapq'?paths:()=>picker(S.mode==='compare'?1:0)));
+bindTop(()=>go(S.mode==='find'||S.mode==='cheapq'||S.mode==='hosp'?paths:()=>picker(S.mode==='compare'?1:0)));
 const bind=(id,k)=>document.getElementById(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=+b.dataset.v;for(const x of document.querySelectorAll('#'+id+' button'))x.setAttribute('aria-pressed',x===b)};
 bind('ad','adults');bind('kd','kids');bind('pg','preg');
 document.getElementById('nx').onclick=()=>{const pv=document.getElementById('pv').value;if(pv===''){document.getElementById('err').textContent='Please choose your province.';return}
-S.prov=pv;const num=id=>{const el=document.getElementById(id);if(!el)return null;const v=el.value.replace(/[^\d]/g,'');return v?+v:null};S.income=num('in');S.budget=num('bd');go(S.mode==='know'?knowRes:S.mode==='compare'?compareRes:S.mode==='cheapq'?()=>cq(0):S.cheap?cheapest:question)}}
+S.prov=pv;const num=id=>{const el=document.getElementById(id);if(!el)return null;const v=el.value.replace(/[^\d]/g,'');return v?+v:null};S.income=num('in');S.budget=num('bd');go(S.mode==='know'?knowRes:S.mode==='compare'?compareRes:S.mode==='cheapq'?()=>cq(0):S.mode==='hosp'?hpick:S.cheap?cheapest:question)}}
 
 function question(){V.id='view';const i=S.i,q=Q[i];
 V.innerHTML=`${topbar()}<div class="prog"><i style="width:${(i/Q.length)*100}%"></i></div>
@@ -400,7 +401,7 @@ function bindDeck(){const cards=[...document.getElementById('deck').children],dp
 function slim(x,r){return `<div class="slim"><span class="rank">${r}</span><span class="nm"><b>${esc(x.p.n)}</b>${S.cheap?'':`<span class="bar"><i style="width:${x.pct}%"></i></span>`}</span>
 <span class="rt"><b>${fmt(x.pr.tot)}</b><span>${S.cheap?'':x.pct+'% · '}${x.pr.est?'est.':'2027'}</span></span></div>`}
 function share(){return `<button class="btn" id="fin">Done</button>`}
-function done(){V.id='done';const back=S.mode==='cheapq'?cqRes:S.mode==='know'?knowRes:S.mode==='compare'?compareRes:S.cheap?cheapest:results;
+function done(){V.id='done';const back=S.mode==='hosp'?hRes:S.mode==='cheapq'?cqRes:S.mode==='know'?knowRes:S.mode==='compare'?compareRes:S.cheap?cheapest:results;
 V.innerHTML=`<div class="logo"><svg class="pop" viewBox="0 0 120 110" aria-hidden="true"><use href="#mark"/></svg><b class="pop" style="--d:.1s">That's it, mama.</b><span class="byline pop" style="--d:.2s">Chat to Discovery or a broker before you switch.</span></div>
 ${SRCS}<button class="again" id="bkr">← Back to my plans</button><button class="again ghost" id="rs2">Start over</button>`;
 document.getElementById('bkr').onclick=()=>go(back);document.getElementById('rs2').onclick=()=>{S={};go(welcome)}}
@@ -431,11 +432,13 @@ const opt=(id,ico,t,d)=>`<button class="path" id="${id}"><span class="ico">${ico
 V.innerHTML=`${topbar()}<h2>How can we help?</h2><div class="stack">
 ${opt('pf','?','Help me find a plan','13 quick statements, then your top 3')}
 ${opt('pq','R','Help me find the cheapest plan','4 practical questions, then the cheapest fit')}
-${opt('pc','⇄','Compare my selected plans',"What you'd gain and give up")}</div>`;
+${opt('pc','⇄','Compare my selected plans',"What you'd gain and give up")}
+${opt('ph','H','Which plans cover my hospital?','')}</div>`;
 bindTop(()=>go(welcome));
 document.getElementById('pf').onclick=()=>{S.mode='find';go(family)};
 document.getElementById('pc').onclick=()=>{S.mode='compare';S.pick=[];go(()=>picker(0))};
-document.getElementById('pq').onclick=()=>{S.mode='cheapq';S.cq={};go(family)}}
+document.getElementById('pq').onclick=()=>{S.mode='cheapq';S.cq={};go(family)};
+document.getElementById('ph').onclick=()=>{S.mode='hosp';go(family)}}
 function picker(step){V.id='view';const cmp=S.mode==='compare',ex=cmp&&step===1?S.pick[0]:-1;
 const title=!cmp?'Which plan?':step===0?'What plan are you on now?':'Which plan are you considering?';
 V.innerHTML=`${topbar()}${cmp?`<div class="prog"><i style="width:${step?50:0}%"></i></div><span class="tag">Step ${step+1} of 2</span>`:''}<h2>${title}</h2>
@@ -595,6 +598,24 @@ ${list.length?deck(list.slice(0,3).map((x,i)=>flipcard(x,i+1,i===0?'Cheapest fit
 ${ruled?`<p class="sm muted">Plans left out: ${ruled}</p>`:''}
 <button class="btn ghost" id="cqa">Change my answers</button>${share()}`;
 bindTop(()=>go(()=>cq(CQ.length-1)));document.getElementById('cqa').onclick=()=>go(()=>cq(0));document.getElementById('fin').onclick=()=>go(done);if(list.length)bindDeck()}
+
+function hpick(){V.id='view';S.mode='hosp';const pv=+S.prov,hl=H.map((h,j)=>({h,j})).filter(o=>o.h.p===pv).sort((a,b)=>a.h.n.localeCompare(b.h.n));
+V.innerHTML=`${topbar()}<p class="q">Which hospital do you want to use?</p>
+<input id="q" type="search" placeholder="Search, e.g. Christiaan Barnard" autocomplete="off" aria-label="Search hospitals"><div class="plist" id="hl"></div>`;
+const q=document.getElementById('q'),hlEl=document.getElementById('hl');
+const draw=()=>{const t=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean),hits=hl.filter(o=>t.every(w=>(o.h.n+' '+o.h.t).toLowerCase().includes(w)));
+ hlEl.innerHTML=hits.map(o=>`<button type="button" class="prow" data-i="${o.j}"><b>${esc(o.h.n)}</b><span>${esc(o.h.t)}</span></button>`).join('')||'<p class="muted sm" style="padding:12px">Not on Discovery’s network lists. Plans without a network cover any approved private hospital.</p>'};
+q.oninput=draw;draw();bindTop(()=>go(family));
+hlEl.onclick=e=>{const b=e.target.closest('.prow');if(!b)return;S.hsel=+b.dataset.i;go(hRes)}}
+function hRes(){V.id='view';S.mode='hosp';const h=H[S.hsel],g={ok:[],mid:[],bad:[]};
+P.filter(p=>!(p.coast&&h.p>=COAST)).forEach(p=>{const r=hospital(p,h,'stay');g[r.tone==='chk'?'bad':r.tone].push({p,r,pr:price(p)})});
+Object.values(g).forEach(a=>a.sort((x,y)=>x.pr.tot-y.pr.tot));
+const sec=(k,t)=>g[k].length?`<span class="secth">${t} (${g[k].length})</span><div class="stack">${g[k].map(o=>`<div class="r2 t-${o.r.tone==='chk'?'chk':k}"><span class="r2i">${{ok:'✓',mid:'!',bad:o.r.tone==='chk'?'?':'✗'}[k]}</span><span class="r2m"><b>${esc(o.p.n)}</b><span class="scx">${k==='ok'?'':esc(o.r.pay)+' · '}${esc(o.r.note)}</span></span><span class="r2p">${fmt(o.pr.tot)}<small>/month</small></span></div>`).join('')}</div>`:'';
+V.innerHTML=`${topbar()}<div class="hero-score"><span class="lab">Planned stays at</span><span class="pname">${esc(h.n)}</span><span class="conf">${g.ok.length} plans cover it fully · cheapest ${g.ok.length?fmt(g.ok[0].pr.tot):'–'}</span></div>
+${sec('ok','Covered')}${sec('mid','Covered, with a cost')}${sec('bad','Upfront payment or not covered')}
+<p class="sm muted">Prices for ${fam()}. Real emergencies are covered at any hospital on every plan.</p>
+<div class="row2"><button class="btn ghost" id="hch">Change hospital</button>${share()}</div>`;
+bindTop(()=>go(hpick));document.getElementById('hch').onclick=()=>go(hpick);document.getElementById('fin').onclick=()=>go(done)}
 
 welcome();
 }
