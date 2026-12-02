@@ -62,7 +62,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 #done .foot{color:var(--brand-ink);margin-top:28px;max-width:340px;width:100%}
 #done .foot summary{color:var(--brand-ink)}
 #done .srcs{color:var(--brand-ink)}#done .srcs a{color:var(--brand-ink);text-decoration:underline}
-#done .again{margin-top:14px;background:none;border:0;color:var(--brand-ink);font:700 .92rem var(--f);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+#done .again{width:100%;max-width:340px;margin-top:-6px;background:var(--screen);color:var(--brand-deep);border:0;border-radius:12px;padding:15px 18px;font:700 1rem var(--f);cursor:pointer;min-height:50px}
+#done .again.ghost{background:transparent;color:var(--brand-ink);box-shadow:inset 0 0 0 1.5px var(--brand-ink)}
+#done .foot+.again{margin-top:24px}
 .splashnote{position:absolute;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));margin:0 auto;font-size:.74rem;opacity:.85;max-width:32ch;padding:0 16px}
 /* fields */
 .field{display:grid;gap:6px}
@@ -395,7 +397,7 @@ function slim(x,r){return `<div class="slim"><span class="rank">${r}</span><span
 function share(){return `<button class="btn" id="fin">Done</button>`}
 function done(){V.id='done';const back=S.mode==='cheapq'?cqRes:S.mode==='know'?knowRes:S.mode==='compare'?compareRes:S.cheap?cheapest:results;
 V.innerHTML=`<div class="logo"><svg class="pop" viewBox="0 0 120 110" aria-hidden="true"><use href="#mark"/></svg><b class="pop" style="--d:.1s">That's it, mama.</b><span class="byline pop" style="--d:.2s">Chat to Discovery or a broker before you switch.</span></div>
-${SRCS}<button class="again" id="bkr">← Back to my plans</button><button class="again" id="rs2">Start over</button>`;
+${SRCS}<button class="again" id="bkr">← Back to my plans</button><button class="again ghost" id="rs2">Start over</button>`;
 document.getElementById('bkr').onclick=()=>go(back);document.getElementById('rs2').onclick=()=>{S={};go(welcome)}}
 const SRCS=`<details class="foot"><summary>Sources and method</summary><div class="srcs">
 <p>Plan features: Discovery's <a href="${SRC.cmp}">2027 plan comparison guide</a> and <a href="${SRC.bro}">2027 product brochure</a>.</p>
@@ -420,7 +422,7 @@ ${deck(list.slice(0,3).map((x,i)=>flipcard(x,i+1,i===0?'Cheapest':'#'+(i+1))))}
 document.getElementById('bkr2').onclick=()=>{S.cheap=0;go(fromR?results:question)};document.getElementById('fin').onclick=()=>go(done);bindDeck()}
 
 function paths(){V.id='view';S.cheap=0;
-const opt=(id,ico,t,d)=>`<button class="path" id="${id}"><span class="ico">${ico}</span><span><b>${t}</b><span class="sm muted">${d}</span></span></button>`;
+const opt=(id,ico,t,d)=>`<button class="path" id="${id}"><span class="ico">${ico}</span><span><b>${t}</b></span></button>`;
 V.innerHTML=`${topbar()}<h2>How can we help?</h2><div class="stack">
 ${opt('pf','?','Help me find a plan','13 quick statements, then your top 3')}
 ${opt('pq','R','Help me find the cheapest plan','4 practical questions, then the cheapest fit')}
