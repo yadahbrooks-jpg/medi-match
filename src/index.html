@@ -113,6 +113,15 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 .scp{font-size:1.35rem;font-weight:800;line-height:1.1;margin-top:6px}.sct.t-bad .scp{color:var(--brand-deep)}
 .scx{font-size:.8rem;color:var(--muted);line-height:1.35}
 .row2>.btn{margin:0}
+.cmph{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:.92rem;color:var(--muted)}
+.cmph .link{padding:6px 0;min-height:36px;white-space:nowrap}
+.save{font-size:clamp(2rem,9vw,2.4rem);font-weight:800;line-height:1.05;margin:0}.save small{font-size:1rem;font-weight:600;color:var(--muted)}
+.r2s{display:grid;gap:10px}
+.r2{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--field);border-radius:16px;padding:14px}
+.r2i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--muted)}
+.t-ok .r2i{background:#2f9e6b}.t-mid .r2i{background:var(--badge);color:var(--badge-ink)}.t-bad .r2i{background:var(--brand)}
+.r2m{display:grid;gap:1px}.r2m b{font-size:.98rem;line-height:1.2}
+.r2p{font-size:1.15rem;font-weight:800;text-align:right;max-width:9ch;line-height:1.15}.t-bad .r2p{color:var(--brand-deep)}
 /* flip cards */
 .deck{display:grid;touch-action:pan-y}
 .flip{perspective:1200px;cursor:pointer;outline:none;display:grid;-webkit-tap-highlight-color:transparent}
@@ -309,7 +318,7 @@ V.innerHTML=`${topbar()}<div><h2>About your family</h2></div>
 <div class="field"><span class="lbl">Adults on the plan</span>${seg('ad',[1,2],S.adults,null,'s2')}</div>
 <div class="field"><span class="lbl">Children on the plan</span>${seg('kd',[0,1,2,3,4,5],S.kids,v=>v==5?'5+':v)}</div>
 <div class="field"><span class="lbl">Pregnant or planning a baby?</span>${seg('pg',[1,0],S.preg,v=>v?'Yes':'No','s2')}</div>
-<div class="field"><label for="pv">Province you live in${S.mode==='find'?'':' (optional)'}</label><select id="pv"><option value="">Choose…</option>${PROV.map((p,i)=>`<option value="${i}" ${S.prov===String(i)?'selected':''}>${p}</option>`).join('')}</select></div>
+<div class="field"><label for="pv">Province you live in</label><select id="pv"><option value="">Choose…</option>${PROV.map((p,i)=>`<option value="${i}" ${S.prov===String(i)?'selected':''}>${p}</option>`).join('')}</select></div>
 <div class="field"><label for="in">Household income a month (optional)</label><input id="in" inputmode="numeric" placeholder="e.g. 18000" value="${S.income??''}"></div>
 ${S.mode==='find'?'':'<!--'}<div class="field"><label for="bd">Most you'd pay a month (optional)</label><input id="bd" inputmode="numeric" placeholder="e.g. 6000" value="${S.budget??''}"></div>${S.mode==='find'?'':'-->'}
 <p class="err" id="err"></p><div class="spacer"></div>
@@ -317,7 +326,7 @@ ${S.mode==='find'?'':'<!--'}<div class="field"><label for="bd">Most you'd pay a 
 bindTop(()=>go(S.mode==='find'?paths:()=>picker(S.mode==='compare'?1:0)));
 const bind=(id,k)=>document.getElementById(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=+b.dataset.v;for(const x of document.querySelectorAll('#'+id+' button'))x.setAttribute('aria-pressed',x===b)};
 bind('ad','adults');bind('kd','kids');bind('pg','preg');
-document.getElementById('nx').onclick=()=>{const pv=document.getElementById('pv').value;if(pv===''&&S.mode==='find'){document.getElementById('err').textContent='Please choose your province.';return}
+document.getElementById('nx').onclick=()=>{const pv=document.getElementById('pv').value;if(pv===''){document.getElementById('err').textContent='Please choose your province.';return}
 S.prov=pv;const num=id=>{const el=document.getElementById(id);if(!el)return null;const v=el.value.replace(/[^\d]/g,'');return v?+v:null};S.income=num('in');S.budget=num('bd');go(S.mode==='know'?knowRes:S.mode==='compare'?compareRes:S.cheap?cheapest:question)}}
 
 function question(){V.id='view';const i=S.i,q=Q[i];
@@ -455,62 +464,59 @@ const OON={S:13150,D:11550,A:15900,DS:15900};
 const isKC=p=>p.s==='KeyCare',isCore=p=>p.s==='Core (hospital plan)',isActive=p=>p.net==='Active';
 const T=(pay,tone,note)=>({pay,tone,note});
 function hospital(p,h,kind){
- if(h&&h.c.includes('P'))return T('Up to 80%','mid','Partly covered hospital: emergencies paid in full, planned stays up to 80% of the Discovery rate');
- if(!p.net)return T('R0 upfront','ok',h?'Any approved private hospital':'Any Scheme-approved private hospital');
- if(p.net==='Coastal'){const prov=h?h.p:+S.hp;return prov<COAST?T('R0 upfront','ok','Coastal province hospital'):T('30% of bill','bad','Outside the coastal provinces Discovery pays up to 70% of its rate')}
+ if(h&&h.c.includes('P'))return T('Up to 80%','mid','Partly covered: planned stays up to 80%');
+ if(!p.net)return T('R0','ok','Any private hospital');
+ if(p.net==='Coastal'){const prov=h?h.p:+S.hp;return prov<COAST?T('R0','ok','Covered in coastal provinces'):T('30% of bill','bad','Pays 70% outside coastal provinces')}
  const c=NETCODE[p.net],inN=h&&(h.c.includes(c)||(kind==='birth'&&h.c.includes(c+'Xm')));
- if(c==='DS'&&!inN)return T('Check app','chk','Dynamic network is shown in the Discovery app. If it’s outside: R15,900 upfront');
- if(inN){if(isActive(p))return kind==='birth'?T('Check','chk','In the Active network. Ask if the R8,050 upfront for planned stays applies to a birth'):T('R8,050','mid','In the Active network, but planned non-emergency stays carry an R8,050 upfront payment');
-  return T('R0 upfront','ok','In your plan’s '+p.net+' network')}
- if(isKC(p))return T('Not covered','bad','Outside your '+p.net+' network: planned stays aren’t paid (emergencies are)');
- const ex=h&&h.c.some(x=>x.startsWith(c+'X'))?' (only listed procedures here)':'';
- return T(fmt(OON[c]),'bad','Outside the '+p.net+' network'+ex+': upfront payment for planned stays')}
+ if(c==='DS'&&!inN)return T('Check app','chk','Network shown in the Discovery app');
+ if(inN){if(isActive(p))return kind==='birth'?T('Check','chk','Ask if the R8,050 upfront applies'):T('R8,050','mid','In network, R8,050 upfront on planned stays');
+  return T('R0','ok','In your network')}
+ if(isKC(p))return T('Not covered','bad','Outside your network');
+ const ex=h&&h.c.some(x=>x.startsWith(c+'X'))?' (listed procedures only)':'';
+ return T(fmt(OON[c]),'bad','Outside your network'+ex)}
 function gp(p){const n=p.n;
- if(n==='Executive'||n==='Classic Comprehensive')return T('From savings','ok','Then extra network GP cover once savings run out');
- if(/Priority/.test(n))return T('From savings','ok','Then network GP video and referred visits');
- if(n==='Classic Saver'||n==='Coastal Saver')return T('From savings','mid','Then 3 network GP visits (6 for a family)');
- if(n==='Essential Saver')return T('From savings','mid','Then 2 network GP visits (4 for a family)');
- if(/Delta Saver/.test(n))return T('From savings','mid','Extra visits once savings run out: check');
+ if(n==='Executive'||n==='Classic Comprehensive')return T('From savings','ok','Extra cover after savings run out');
+ if(/Priority/.test(n))return T('From savings','ok','Extra cover after savings run out');
+ if(n==='Classic Saver'||n==='Coastal Saver')return T('From savings','mid','Then 3 visits (6 per family)');
+ if(n==='Essential Saver')return T('From savings','mid','Then 2 visits (4 per family)');
+ if(/Delta Saver/.test(n))return T('From savings','mid','After savings: check');
  if(/Smart/.test(n)&&p.dg===1&&!isCore(p)){const r=/^Classic/.test(n)?'R80':'R135';return T(r,'ok','Per Smart GP visit, unlimited')}
- if(isCore(p))return T('You pay','bad','Hospital plan: GP visits are your cost (health rewards can help)');
- if(n==='KeyCare Plus')return T('R0','ok','Unlimited at your nominated KeyCare GP');
- if(n==='KeyCare Core')return T('You pay','bad','No day-to-day GP cover on this plan');
- if(n==='KeyCare Start')return T('R0','ok','At your nominated KeyCare Start GP');
- return T('R0','ok','After a KeyCare Online Practice referral')}
+ if(isCore(p))return T('You pay','bad','Hospital plan, no GP cover');
+ if(n==='KeyCare Plus')return T('R0','ok','At your KeyCare GP');
+ if(n==='KeyCare Core')return T('You pay','bad','No GP cover');
+ if(n==='KeyCare Start')return T('R0','ok','At your KeyCare GP');
+ return T('R0','ok','Via KeyCare Online Practice')}
 function cas(p){const n=p.n;
- if(['Executive','Classic Comprehensive','Classic Priority','Classic Saver'].includes(n))return T('From savings','ok','Kids under 10: 2 casualty visits a year at a network provider');
- if(p.s==='Smart Saver')return T(/^Classic/.test(n)?'R80':'R135','ok','Kids 12 and under: one injury visit. Adults: from savings');
- if(p.msa)return T('From savings','mid','No extra kids’ casualty benefit');
- if(p.s==='Smart')return T('Check','chk','Cost not stated. 4 virtual urgent-care consults per family');
- if(isCore(p))return T('You pay','bad','Non-emergency casualty is a day-to-day cost');
- if(n==='KeyCare Plus')return T('R540','mid','1 visit a person a year at a KeyCare casualty hospital');
- if(n==='KeyCare Core')return T('Not covered','bad','No casualty benefit on this plan');
- return T('Via GP','mid','After-hours care through your nominated GP')}
+ if(['Executive','Classic Comprehensive','Classic Priority','Classic Saver'].includes(n))return T('From savings','ok','Kids under 10: 2 visits a year');
+ if(p.s==='Smart Saver')return T(/^Classic/.test(n)?'R80':'R135','ok','Kids’ injury visit; adults from savings');
+ if(p.msa)return T('From savings','mid','No extra kids’ benefit');
+ if(p.s==='Smart')return T('Check','chk','Not stated in the guide');
+ if(isCore(p))return T('You pay','bad','Day-to-day cost');
+ if(n==='KeyCare Plus')return T('R540','mid','1 visit a year, KeyCare hospital');
+ if(n==='KeyCare Core')return T('Not covered','bad','No casualty benefit');
+ return T('Via GP','mid','After-hours via your GP')}
 const OPS=[['ton','Tonsils or grommets'],['mri','MRI or CT scan'],['gas','Gastroscopy']];
 function op(p,k){const n=p.n,dsOut=p.net==='Delta'?11550:p.net==='Smart'?13150:p.net==='Active'||p.net==='Dynamic Smart'?15900:7550;
  if(k==='ton'){
-  if(isKC(p))return T('Not covered','bad','Excluded unless it’s a PMB');
-  if(n==='Active Smart')return T('Not covered','bad','Excluded on this plan');
-  if(n==='Executive')return T('Check','chk','Not detailed in the 2027 guide');
-  if(/Priority/.test(n))return T('R5,200','mid','Upfront in hospital. Outside the day-surgery network: R7,550');
-  if(n==='Essential Smart'||n==='Essential Dynamic Smart')return T('Check','chk','The guide contradicts itself on cover. Outside the network: '+fmt(dsOut));
-  if(n==='Active Core')return T('Up to R8,050','mid','Active day-surgery network only; outside it R15,900');
-  return T('R0 upfront','ok','In the day-surgery network. Outside it: '+fmt(dsOut))}
+  if(isKC(p))return T('Not covered','bad','Excluded');
+  if(n==='Active Smart')return T('Not covered','bad','Excluded');
+  if(n==='Executive')return T('Check','chk','Not in the 2027 guide');
+  if(/Priority/.test(n))return T('R5,200','mid','Upfront in hospital');
+  if(n==='Essential Smart'||n==='Essential Dynamic Smart')return T('Check','chk','Guide is unclear on cover');
+  if(n==='Active Core')return T('Up to R8,050','mid','Active day-surgery network only');
+  return T('R0','ok','At a network day clinic ('+fmt(dsOut)+' outside)')}
  if(k==='mri'){
-  if(n==='KeyCare Plus'||n==='KeyCare Core')return T('Limit R5,970','mid','Paid from the specialist limit, per person a year');
-  if(isKC(p))return T('Limit R2,960','mid','Paid from the specialist limit, per person a year');
-  if(isCore(p)||/^(Essential|Essential Dynamic|Active) Smart$/.test(n))return T('You pay','bad','Scans not linked to a hospital stay are your cost');
-  if(n==='Classic Smart')return T('R4,155','mid','You pay the first R4,155, the rest from hospital cover');
-  return T('R4,155','ok','First R4,155 from savings, the rest from hospital cover')}
- if(isKC(p))return T('Check','chk','Not detailed in the 2027 guide');
- if(n==='Active Core')return T('Not covered','bad','Scopes excluded unless a PMB');
- return T('R4,850','mid','At a day clinic (more in hospital). R0 for kids 12 and under')}
+  if(n==='KeyCare Plus'||n==='KeyCare Core')return T('Limit R5,970','mid','From yearly specialist limit');
+  if(isKC(p))return T('Limit R2,960','mid','From yearly specialist limit');
+  if(isCore(p)||/^(Essential|Essential Dynamic|Active) Smart$/.test(n))return T('You pay','bad','Not covered outside hospital');
+  if(n==='Classic Smart')return T('R4,155','mid','You pay the first R4,155');
+  return T('R4,155','ok','First R4,155 from savings')}
+ if(isKC(p))return T('Check','chk','Not in the 2027 guide');
+ if(n==='Active Core')return T('Not covered','bad','Excluded');
+ return T('R4,850','mid','At a day clinic')}
 function birth(p,h){const n=p.n,hs=hospital(p,h,'birth');
- let v=(n==='Executive'||/Comprehensive/.test(n))?'12 antenatal visits':n==='Active Smart'||n==='KeyCare Start'||n==='KeyCare Start Regional'?'No maternity benefit: day-to-day only':'8 antenatal visits';
- if(!/day-to-day/.test(v))v+=', 2 scans, 2 baby check-ups';
- if(n==='Active Smart')v+='. Newborn stays capped at R75,450';
- if(n==='Executive'||n==='Classic Comprehensive')v+='. Private ward up to R2,900 a day';
- return T(hs.pay,hs.tone==='ok'&&/day-to-day/.test(v)?'mid':hs.tone,hs.note+'. '+v)}
+ const v=(n==='Executive'||/Comprehensive/.test(n))?'12 antenatal visits':n==='Active Smart'||n==='KeyCare Start'||n==='KeyCare Start Regional'?'No maternity benefit':'8 antenatal visits';
+ return T(hs.pay,v==='No maternity benefit'&&hs.tone==='ok'?'mid':hs.tone,hs.note+' · '+v+(n==='Active Smart'?' · newborn cap R75,450':''))}
 const SCN=[['hosp','Hospital stay'],['birth','Giving birth'],['gp','GP visit'],['cas','Casualty'],['op','Op or scan']];
 function scenario(p){const h=S.hi>=0?H[S.hi]:null;
  return S.sc==='hosp'?hospital(p,h,'stay'):S.sc==='birth'?birth(p,h):S.sc==='gp'?gp(p):S.sc==='cas'?cas(p):op(p,S.op)}
@@ -518,22 +524,23 @@ function hospPicker(){const pv=+S.hp,list=H.map((h,i)=>({h,i})).filter(o=>o.h.p=
  let og='',html='';list.forEach(o=>{if(o.h.t!==og){if(og)html+='</optgroup>';og=o.h.t;html+=`<optgroup label="${esc(og)}">`}html+=`<option value="${o.i}" ${S.hi===o.i?'selected':''}>${esc(o.h.n)}</option>`});if(og)html+='</optgroup>';
  return `<div class="stack hp"><select id="hpv" aria-label="Province">${PROV.map((x,i)=>`<option value="${i}" ${i===pv?'selected':''}>${x}</option>`).join('')}</select>
 <select id="hsel" aria-label="Hospital"><option value="-1">My hospital isn’t listed</option>${html}</select></div>`}
+const WHAT=[['hosp','A hospital stay'],['birth','To give birth'],['gp','A GP visit'],['cas','A casualty visit'],['op:ton','Tonsils or grommets'],['op:mri','An MRI or CT scan'],['op:gas','A gastroscopy']];
 function compareRes(){V.id='view';S.mode='compare';S.cheap=0;if(!S.sc)S.sc='hosp';if(!S.op)S.op='ton';if(S.hp==null||S.hp==='')S.hp=S.prov!==''&&S.prov!=null?+S.prov:0;if(S.hi==null)S.hi=-1;
-const A=P[S.pick[0]],B=P[S.pick[1]],pa=price(A),pb=price(B),dl=pb.tot-pa.tot,[g,l]=diff(A,B);
-const ra=scenario(A),rb=scenario(B);const tile=(p,r,lab)=>`<div class="sct t-${r.tone}"><span class="scl">${lab}</span><b class="scn">${esc(p.n)}</b><span class="scp">${esc(r.pay)}</span><span class="scx">${esc(r.note)}</span></div>`;
-V.innerHTML=`${topbar()}<h2>If you switch</h2>
-<div class="hero-score"><span class="lab">${esc(A.n)} → ${esc(B.n)}</span><span class="big">${dl?fmt(Math.abs(dl)):'R0'}</span><span class="per">${dl?(dl<0?'less':'more')+' a month · '+fmt(Math.abs(dl)*12)+' a year':'same price'}</span><span class="conf">${fmt(pa.tot)} → ${fmt(pb.tot)} · ${fam()}</span></div>
-<div><h3>Try a real-life situation</h3><div class="chips" id="sc">${SCN.map(([k,t])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${S.sc===k}">${t}</button>`).join('')}</div></div>
-${S.sc==='hosp'||S.sc==='birth'?hospPicker():''}${S.sc==='op'?`<div class="seg s3" id="ops">${OPS.map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${S.op===k}">${t}</button>`).join('')}</div>`:''}
-<div class="scg">${tile(A,ra,'Now')}${tile(B,rb,'If you switch')}</div>
-<p class="sm muted">${S.sc==='hosp'?'Planned stays. Real emergencies are covered at any hospital on every plan.':S.sc==='cas'?'Non-emergency visits. Real emergencies are covered on every plan.':'From Discovery’s 2027 plan guides. Specialist gaps can still apply.'}</p>
+const A=P[S.pick[0]],B=P[S.pick[1]],pa=price(A),pb=price(B),dl=pb.tot-pa.tot,[g,l]=diff(A,B),ra=scenario(A),rb=scenario(B);
+const cur=S.sc==='op'?'op:'+S.op:S.sc,ic={ok:'✓',mid:'!',bad:'✗',chk:'?'};
+const row=(lab,p,r)=>`<div class="r2 t-${r.tone}"><span class="r2i">${ic[r.tone]}</span><span class="r2m"><span class="scl">${lab}</span><b>${esc(p.n)}</b><span class="scx">${esc(r.note)}</span></span><span class="r2p">${esc(r.pay)}</span></div>`;
+const pv=+S.hp,hl=H.map((h,i)=>({h,i})).filter(o=>o.h.p===pv).sort((x,y)=>x.h.n.localeCompare(y.h.n));
+V.innerHTML=`${topbar()}<div class="cmph"><span>${esc(A.n)} → ${esc(B.n)}</span><button class="link" id="sw">⇄ Swap</button></div>
+<div><p class="save">${dl?(dl<0?'Save ':'Pay ')+fmt(Math.abs(dl)):'Same price'}<small>${dl?(dl<0?' a month':' more a month'):''}</small></p><p class="muted sm">${fmt(pa.tot)} → ${fmt(pb.tot)} for ${fam()}</p></div>
+<div class="field"><label for="scsel">What if I need…</label><select id="scsel">${WHAT.map(([k,t])=>`<option value="${k}" ${k===cur?'selected':''}>${t}</option>`).join('')}</select></div>
+${S.sc==='hosp'||S.sc==='birth'?`<div class="field"><label for="hsel">Hospital in ${PROV[pv]}</label><select id="hsel"><option value="-1">Other / not listed</option>${hl.map(o=>`<option value="${o.i}" ${S.hi===o.i?'selected':''}>${esc(o.h.n)}</option>`).join('')}</select></div>`:''}
+<div class="r2s">${row('Now',A,ra)}${row('If you switch',B,rb)}</div>
 <details><summary>All differences</summary><div class="stack" style="margin-top:10px"><div class="rcard"><span class="pch ok">You gain</span>${g.length?g.map(t=>`<span class="pi"><i class="ok">✓</i>${esc(t)}</span>`).join(''):'<span class="pi muted">Nothing major</span>'}</div>
 <div class="rcard"><span class="pch no">You give up</span>${l.length?l.map(t=>`<span class="pi"><i class="no">✗</i>${esc(t)}</span>`).join(''):'<span class="pi muted">Nothing major</span>'}</div></div></details>
-<div class="row2"><button class="btn ghost" id="sw">Swap plans</button>${share()}</div>`;
+<div class="spacer"></div>${share()}`;
 bindTop(()=>go(family));
-document.getElementById('sc').onclick=e=>{const b=e.target.closest('.chip');if(b){S.sc=b.dataset.k;compareRes()}};
-const ops=document.getElementById('ops');if(ops)ops.onclick=e=>{const b=e.target.closest('button');if(b){S.op=b.dataset.k;compareRes()}};
-const hpv=document.getElementById('hpv');if(hpv){hpv.onchange=()=>{S.hp=+hpv.value;S.hi=-1;compareRes()};document.getElementById('hsel').onchange=e=>{S.hi=+e.target.value;compareRes()}}
+document.getElementById('scsel').onchange=e=>{const v=e.target.value;if(v.startsWith('op:')){S.sc='op';S.op=v.slice(3)}else S.sc=v;compareRes()};
+const hs=document.getElementById('hsel');if(hs)hs.onchange=e=>{S.hi=+e.target.value;compareRes()};
 document.getElementById('sw').onclick=()=>{S.pick=[S.pick[1],S.pick[0]];go(compareRes)};document.getElementById('fin').onclick=()=>go(done)}
 
 
