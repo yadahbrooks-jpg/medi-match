@@ -125,6 +125,10 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 .t-ok .r2i{background:#2f9e6b}.t-mid .r2i{background:var(--badge);color:var(--badge-ink)}.t-bad .r2i{background:var(--brand)}
 .r2m{display:grid;gap:1px}.r2m b{font-size:.98rem;line-height:1.2}
 .r2p{font-size:1.15rem;font-weight:800;text-align:right;max-width:9ch;line-height:1.15}.t-bad .r2p{color:var(--brand-deep)}
+.nd summary{font-size:.88rem}
+.nl{list-style:none;margin:8px 0 0;padding:0;border:1.5px solid var(--rule);border-radius:12px;overflow:hidden}
+.nl li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid var(--rule);font-size:.88rem;font-weight:600}
+.nl li:last-child{border-bottom:0}.nl li span{color:var(--muted);font-weight:500;white-space:nowrap;font-size:.8rem}
 /* flip cards */
 .deck{display:grid;touch-action:pan-y}
 .flip{perspective:1200px;cursor:pointer;outline:none;display:grid;-webkit-tap-highlight-color:transparent}
@@ -529,6 +533,13 @@ function hospPicker(){const pv=+S.hp,list=H.map((h,i)=>({h,i})).filter(o=>o.h.p=
  let og='',html='';list.forEach(o=>{if(o.h.t!==og){if(og)html+='</optgroup>';og=o.h.t;html+=`<optgroup label="${esc(og)}">`}html+=`<option value="${o.i}" ${S.hi===o.i?'selected':''}>${esc(o.h.n)}</option>`});if(og)html+='</optgroup>';
  return `<div class="stack hp"><select id="hpv" aria-label="Province">${PROV.map((x,i)=>`<option value="${i}" ${i===pv?'selected':''}>${x}</option>`).join('')}</select>
 <select id="hsel" aria-label="Hospital"><option value="-1">My hospital isn’t listed</option>${html}</select></div>`}
+function netList(p){const pv=+S.hp,prov=PROV[pv];let body,title;
+ if(!p.net){title=`${esc(p.n)}: any private hospital`;body='<p class="sm muted">Any Scheme-approved private hospital, in any province.</p>'}
+ else if(p.net==='Coastal'){title=`${esc(p.n)}: coastal provinces`;body=`<p class="sm muted">${pv<COAST?'Any approved hospital in '+prov+' is covered.':'Hospitals in '+prov+' are paid at up to 70%. Full cover only in the Western Cape, Eastern Cape, KwaZulu-Natal and Northern Cape.'}</p>`}
+ else{const c=NETCODE[p.net],hs=H.filter(h=>h.p===pv&&h.c.includes(c)).sort((a,b)=>a.n.localeCompare(b.n));
+  title=`${esc(p.n)}: ${p.net} network in ${prov} (${hs.length})`;
+  body=(hs.length?`<ul class="nl">${hs.map(h=>`<li>${esc(h.n)}<span>${esc(h.t)}</span></li>`).join('')}</ul>`:`<p class="sm muted">No ${p.net} network hospitals listed in ${prov}.</p>`)+(c==='DS'?'<p class="sm muted">Discovery shows this network in its app. Check there too.</p>':'')}
+ return `<details class="nd"><summary>${title}</summary>${body}</details>`}
 const WHAT=[['hosp','A hospital stay'],['birth','To give birth'],['gp','A GP visit'],['cas','A casualty visit'],['op:ton','Tonsils or grommets'],['op:mri','An MRI or CT scan'],['op:gas','A gastroscopy']];
 function compareRes(){V.id='view';S.mode='compare';S.cheap=0;if(!S.sc)S.sc='hosp';if(!S.op)S.op='ton';if(S.hp==null||S.hp==='')S.hp=S.prov!==''&&S.prov!=null?+S.prov:0;if(S.hi==null)S.hi=-1;
 const A=P[S.pick[0]],B=P[S.pick[1]],pa=price(A),pb=price(B),dl=pb.tot-pa.tot,[g,l]=diff(A,B),ra=scenario(A),rb=scenario(B);
@@ -540,7 +551,7 @@ V.innerHTML=`${topbar()}<div class="cmph"><span>${esc(A.n)} → ${esc(B.n)}</spa
 <div class="field"><label for="scsel">What if I need…</label><select id="scsel">${WHAT.map(([k,t])=>`<option value="${k}" ${k===cur?'selected':''}>${t}</option>`).join('')}</select></div>
 ${S.sc==='hosp'||S.sc==='birth'?`<div class="field"><label for="hsel">Hospital in ${PROV[pv]}</label><select id="hsel"><option value="-1">Other / not listed</option>${hl.map(o=>`<option value="${o.i}" ${S.hi===o.i?'selected':''}>${esc(o.h.n)}</option>`).join('')}</select></div>`:''}
 <div class="r2s">${row('Now',A,ra)}${row('If you switch',B,rb)}</div>
-<details><summary>All differences</summary><div class="stack" style="margin-top:10px"><div class="rcard"><span class="pch ok">You gain</span>${g.length?g.map(t=>`<span class="pi"><i class="ok">✓</i>${esc(t)}</span>`).join(''):'<span class="pi muted">Nothing major</span>'}</div>
+${netList(A)}${netList(B)}<details><summary>All differences</summary><div class="stack" style="margin-top:10px"><div class="rcard"><span class="pch ok">You gain</span>${g.length?g.map(t=>`<span class="pi"><i class="ok">✓</i>${esc(t)}</span>`).join(''):'<span class="pi muted">Nothing major</span>'}</div>
 <div class="rcard"><span class="pch no">You give up</span>${l.length?l.map(t=>`<span class="pi"><i class="no">✗</i>${esc(t)}</span>`).join(''):'<span class="pi muted">Nothing major</span>'}</div></div></details>
 <div class="spacer"></div>${share()}`;
 bindTop(()=>go(family));
