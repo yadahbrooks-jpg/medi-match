@@ -101,6 +101,18 @@ select:focus,input:focus{outline:none;border-color:var(--brand)}
 .prow:last-child{border-bottom:0}.prow b{font-size:.98rem;font-weight:700}.prow span{font-size:.8rem;color:var(--muted);white-space:nowrap}
 .prow:active,.prow:hover{background:var(--brand-soft)}
 input[type=search]{-webkit-appearance:none;appearance:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{font:700 .88rem var(--f);background:var(--field);color:var(--ink);border:2px solid transparent;border-radius:999px;padding:9px 14px;min-height:42px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
+.seg.s3{grid-template-columns:repeat(3,1fr)}.seg.s3 button{font-size:.8rem;line-height:1.2;padding:8px 4px}
+.hp select{font-size:15px}
+.scg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sct{border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px;background:var(--field);border-top:5px solid var(--muted)}
+.sct.t-ok{border-top-color:#2f9e6b}.sct.t-mid{border-top-color:var(--badge)}.sct.t-bad{border-top-color:var(--brand)}.sct.t-chk{border-top-color:var(--muted)}
+.scl{font-size:.72rem;font-weight:800;color:var(--muted)}.scn{font-size:.9rem;line-height:1.2}
+.scp{font-size:1.35rem;font-weight:800;line-height:1.1;margin-top:6px}.sct.t-bad .scp{color:var(--brand-deep)}
+.scx{font-size:.8rem;color:var(--muted);line-height:1.35}
+.row2>.btn{margin:0}
 /* flip cards */
 .deck{display:grid;touch-action:pan-y}
 .flip{perspective:1200px;cursor:pointer;outline:none;display:grid;-webkit-tap-highlight-color:transparent}
@@ -225,18 +237,18 @@ faq:'https://www.discovery.co.za/assets/discoverycoza/medical-aid/dhms-health-fa
 // c26 = 1 Apr 2026 monthly totals [main, adult, child]; r = Discovery's 2027 increase for that plan; c27 = published 2027 totals where available
 const CH={adl:[1,'Chronic Disease List in full, plus Additional Disease List'],cda:[.6,'Chronic Disease List in full; other chronic medicine up to an annual limit'],trp:[.4,'Chronic Disease List in full; other medicine up to reference price'],state:[.2,'Chronic Disease List medicine via state facility or network']};
 const P=[
-{n:'Executive',s:'Executive',c26:[12338,12338,2358],r:.089,c27:[13442,13442,2569],net:'',sp:300,d:1,ch:'adl',art:1,msa:40320,cc:1,dg:.3,day:'Savings account (40,320 rand a year for main member), day-to-day extender and unlimited Above Threshold Benefit'},
-{n:'Classic Comprehensive',s:'Comprehensive',c26:[10037,9492,2002],r:.089,c27:[10934,10342,2181],net:'',sp:200,d:.9,ch:'adl',art:1,msa:32796,cc:1,dg:.3,day:'Savings account (32,796 rand a year), day-to-day extender and limited Above Threshold Benefit'},
-{n:'Classic Smart Comprehensive',s:'Comprehensive',c26:[8576,7920,2002],r:.089,c27:[9343,8628,2181],net:'Smart',sp:200,d:.8,ch:'cda',art:1,msa:16812,dg:1,day:'Savings account (16,812 rand a year), limited Above Threshold Benefit, unlimited Smart GP visits (80 rand co-payment)'},
-{n:'Classic Priority',s:'Priority',c26:[6198,4889,2478],r:.089,c27:[6752,0,0],net:'',sp:200,d:.7,ch:'cda',msa:20256,cc:1,up:1,dg:.3,day:'Savings account (20,256 rand a year), day-to-day extender and limited Above Threshold Benefit'},
-{n:'Essential Priority',s:'Priority',c26:[5327,4189,2127],r:.089,c27:[5803,0,0],net:'',sp:100,d:.6,ch:'cda',msa:10440,up:1,dg:.3,day:'Savings account (10,440 rand a year), day-to-day extender and limited Above Threshold Benefit'},
-{n:'Classic Saver',s:'Saver',c26:[4850,3825,1943],r:.079,net:'',sp:200,d:.55,ch:'cda',msa:12564,cc:1,dg:.3,day:'Savings account (12,564 rand a year) and day-to-day extender'},
-{n:'Classic Delta Saver',s:'Saver',c26:[3875,3062,1556],r:.079,net:'Delta',sp:200,d:.5,ch:'cda',msa:10032,dg:.3,day:'Savings account (10,032 rand a year) and day-to-day extender'},
-{n:'Essential Saver',s:'Saver',c26:[3886,2914,1556],r:.079,net:'',sp:100,d:.4,ch:'cda',msa:5028,dg:.3,day:'Savings account (5,028 rand a year) and day-to-day extender'},
-{n:'Essential Delta Saver',s:'Saver',c26:[3099,2339,1243],r:.079,net:'Delta',sp:100,d:.35,ch:'cda',msa:4008,dg:.3,day:'Savings account (4,008 rand a year) and day-to-day extender'},
-{n:'Coastal Saver',s:'Saver',c26:[4098,3082,1648],r:.084,c27:[4441,3330,1778],net:'Coastal',coast:1,sp:100,d:.45,ch:'cda',msa:7992,dg:.3,day:'Savings account (7,992 rand a year) and day-to-day extender'},
-{n:'Classic Smart Saver',s:'Smart Saver',c26:[3350,2840,1400],r:.079,c27:[3616,3066,1511],net:'Smart',sp:200,d:.5,ch:'trp',msa:3036,ki:1,dg:1,day:'Small savings account (3,036 rand a year) plus unlimited Smart GP, dentistry, eye test, medicine, sports injury and Kids Injury benefits'},
-{n:'Essential Smart Saver',s:'Smart Saver',c26:[2750,2350,895],r:.079,c27:[2968,2537,966],net:'Smart',sp:100,d:.45,ch:'trp',msa:2484,ki:1,dg:1,day:'Small savings account (2,484 rand a year) plus unlimited Smart GP and defined benefits; sports injury cover for children 12 and under'},
+{n:'Executive',s:'Executive',c26:[12338,12338,2358],r:.089,c27:[13442,13442,2569],net:'',sp:300,d:1,ch:'adl',art:1,msa:40320,cc:1,dg:.3,day:'Savings account (R40,320 a year for main member), day-to-day extender and unlimited Above Threshold Benefit'},
+{n:'Classic Comprehensive',s:'Comprehensive',c26:[10037,9492,2002],r:.089,c27:[10934,10342,2181],net:'',sp:200,d:.9,ch:'adl',art:1,msa:32796,cc:1,dg:.3,day:'Savings account (R32,796 a year), day-to-day extender and limited Above Threshold Benefit'},
+{n:'Classic Smart Comprehensive',s:'Comprehensive',c26:[8576,7920,2002],r:.089,c27:[9343,8628,2181],net:'Smart',sp:200,d:.8,ch:'cda',art:1,msa:16812,dg:1,day:'Savings account (R16,812 a year), limited Above Threshold Benefit, unlimited Smart GP visits (R80 co-payment)'},
+{n:'Classic Priority',s:'Priority',c26:[6198,4889,2478],r:.089,c27:[6752,0,0],net:'',sp:200,d:.7,ch:'cda',msa:20256,cc:1,up:1,dg:.3,day:'Savings account (R20,256 a year), day-to-day extender and limited Above Threshold Benefit'},
+{n:'Essential Priority',s:'Priority',c26:[5327,4189,2127],r:.089,c27:[5803,0,0],net:'',sp:100,d:.6,ch:'cda',msa:10440,up:1,dg:.3,day:'Savings account (R10,440 a year), day-to-day extender and limited Above Threshold Benefit'},
+{n:'Classic Saver',s:'Saver',c26:[4850,3825,1943],r:.079,net:'',sp:200,d:.55,ch:'cda',msa:12564,cc:1,dg:.3,day:'Savings account (R12,564 a year) and day-to-day extender'},
+{n:'Classic Delta Saver',s:'Saver',c26:[3875,3062,1556],r:.079,net:'Delta',sp:200,d:.5,ch:'cda',msa:10032,dg:.3,day:'Savings account (R10,032 a year) and day-to-day extender'},
+{n:'Essential Saver',s:'Saver',c26:[3886,2914,1556],r:.079,net:'',sp:100,d:.4,ch:'cda',msa:5028,dg:.3,day:'Savings account (R5,028 a year) and day-to-day extender'},
+{n:'Essential Delta Saver',s:'Saver',c26:[3099,2339,1243],r:.079,net:'Delta',sp:100,d:.35,ch:'cda',msa:4008,dg:.3,day:'Savings account (R4,008 a year) and day-to-day extender'},
+{n:'Coastal Saver',s:'Saver',c26:[4098,3082,1648],r:.084,c27:[4441,3330,1778],net:'Coastal',coast:1,sp:100,d:.45,ch:'cda',msa:7992,dg:.3,day:'Savings account (R7,992 a year) and day-to-day extender'},
+{n:'Classic Smart Saver',s:'Smart Saver',c26:[3350,2840,1400],r:.079,c27:[3616,3066,1511],net:'Smart',sp:200,d:.5,ch:'trp',msa:3036,ki:1,dg:1,day:'Small savings account (R3,036 a year) plus unlimited Smart GP, dentistry, eye test, medicine, sports injury and Kids Injury benefits'},
+{n:'Essential Smart Saver',s:'Smart Saver',c26:[2750,2350,895],r:.079,c27:[2968,2537,966],net:'Smart',sp:100,d:.45,ch:'trp',msa:2484,ki:1,dg:1,day:'Small savings account (R2,484 a year) plus unlimited Smart GP and defined benefits; sports injury cover for children 12 and under'},
 {n:'Classic Smart',s:'Smart',c26:[3018,2381,1205],r:.079,c27:[3257,2571,1301],net:'Smart',sp:200,d:.4,ch:'trp',dg:1,day:'No savings account. Smart GP visits, dentistry, eye test, medicine and sports injury benefits'},
 {n:'Essential Smart',s:'Smart',c26:[2161,2161,2161],r:.079,net:'Smart',sp:100,d:.3,ch:'trp',dg:1,day:'No savings account. Smart GP visits, dentistry, eye test and medicine benefits'},
 {n:'Essential Dynamic Smart',s:'Smart',c26:[1797,1797,1797],r:.079,net:'Dynamic Smart',sp:100,d:.3,ch:'state',dg:1,day:'No savings account. Smart GP visits, dentistry, eye test and medicine benefits'},
@@ -246,7 +258,7 @@ const P=[
 {n:'Essential Core',s:'Core (hospital plan)',c26:[3356,2517,1347],r:.079,net:'',sp:100,d:0,ch:'cda',dg:.3,day:'Hospital plan: you pay day-to-day costs yourself'},
 {n:'Essential Delta Core',s:'Core (hospital plan)',c26:[2681,2018,1076],r:.079,net:'Delta',sp:100,d:0,ch:'cda',dg:.3,day:'Hospital plan: you pay day-to-day costs yourself'},
 {n:'Coastal Core',s:'Core (hospital plan)',c26:[3250,2438,1291],r:.089,net:'Coastal',coast:1,sp:100,d:0,ch:'cda',dg:.3,day:'Hospital plan: you pay day-to-day costs yourself'},
-{n:'Active Core',s:'Core (hospital plan)',c26:null,r:0,c27:[1700,1550,500],net:'Active',sp:100,d:0,ch:'state',up:1,dg:1,nw:1,xp:['Lowest child price: 500 rand','Pregnancy and birth support','Kids wellness screening'],day:'New for 2027. Hospital plan: you pay day-to-day costs yourself. 8,050 rand deductible on planned non-PMB admissions'},
+{n:'Active Core',s:'Core (hospital plan)',c26:null,r:0,c27:[1700,1550,500],net:'Active',sp:100,d:0,ch:'state',up:1,dg:1,nw:1,xp:['Lowest child price: R500','Pregnancy and birth support','Kids wellness screening'],day:'New for 2027. Hospital plan: you pay day-to-day costs yourself. R8,050 deductible on planned non-PMB admissions'},
 {n:'KeyCare Plus',s:'KeyCare',kb:[10250,16600],kc:[[1961,1961,713],[2695,2695,760],[3980,3980,1064]],r:.089,net:'KeyCare',sp:100,d:.3,ch:'trp',gp:1,dg:.4,day:'Day-to-day cover through your nominated KeyCare GP, within limits'},
 {n:'KeyCare Core',s:'KeyCare',kb:[10250,16600],kc:[[1490,1490,390],[1859,1859,461],[2845,2845,645]],r:.089,net:'KeyCare',sp:100,d:.2,ch:'trp',gp:1,dg:.4,day:'Hospital-focused with limited defined day-to-day benefits'},
 {n:'KeyCare Start',s:'KeyCare',kb:[10950,16550,25150],kc:[[1436,1436,875],[2107,2107,947],[3306,3306,992],[3765,3765,1024]],r:.089,net:'KeyCare Start',sp:100,d:.25,ch:'state',gp:1,dg:.4,day:'Day-to-day cover through your nominated KeyCare Start GP'},
@@ -272,7 +284,7 @@ const PROV=['Western Cape','Eastern Cape','KwaZulu-Natal','Northern Cape','Gaute
 
 
 let S={};const V=document.getElementById('view');
-const fmt=n=>Math.round(n).toLocaleString('en-ZA').replace(/ |\s/g,',')+' rand';
+const fmt=n=>'R'+Math.round(n).toLocaleString('en-ZA').replace(/\u00a0|\u202f|\s/g,',');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const go=f=>{document.onkeydown=null;f();V.scrollTop=0;window.scrollTo(0,0)};
 const fam=()=>`${S.adults} adult${S.adults>1?'s':''}${S.kids?' and '+S.kids+(S.kids>=5?'+':'')+' child'+(S.kids>1?'ren':''):''}`;
@@ -379,6 +391,7 @@ document.getElementById('bkr').onclick=()=>go(back);document.getElementById('rs2
 const SRCS=`<details class="foot"><summary>Sources and method</summary><div class="srcs">
 <p>Plan features: Discovery's <a href="${SRC.cmp}">2027 plan comparison guide</a> and <a href="${SRC.bro}">2027 product brochure</a>.</p>
 <p>Prices: <a href="${SRC.c27}">2027 contribution table</a> where published. "Estimate" means the <a href="${SRC.c26}">2026 price</a> plus Discovery's announced increase for that plan (<a href="${SRC.faq}">2027 FAQ</a>).</p>
+<p>Hospitals and real-life situations: Discovery's <a href="https://www.discovery.co.za/wcm/discoverycoza/assets/faz/medical-aid/2027/benefit-information/dhms-hospital-network-list.pdf">2027 hospital network list</a> and 2027 plan guides. Network lists change, so confirm your hospital with Discovery before a planned stay.</p>
 <p>Match % shows how close a plan is to the best fit for your answers. Plans over budget rank lower. Discovery charges for up to three children.</p>
 <p>2027 prices await Council for Medical Schemes approval. Check your hospital and doctors are on the plan's network. Not financial advice.</p></div></details>`;
 function setRange(list){S._lo=Math.min(...list.map(x=>x.pr.tot));S._hi=Math.max(...list.map(x=>x.pr.tot))}
@@ -433,18 +446,96 @@ function diff(a,b){const g=[],l=[];
  const k=p=>p.ki?2:p.cc?1:0;if(k(b)>k(a))g.push(b.ki?'Kids injury cover':'Child casualty visits');else if(k(b)<k(a))l.push(a.ki?'Kids injury cover':'Child casualty visits');
  const sg=p=>p.dg===1&&p.d>0;if(sg(b)&&!sg(a))g.push('Unlimited Smart GP visits');else if(sg(a)&&!sg(b))l.push('Unlimited Smart GP visits');
  if(b.up&&!a.up)l.push('Upfront fee on some planned stays');else if(a.up&&!b.up)g.push('No upfront fee on planned stays');
- if(b.neo&&!a.neo)l.push('Newborn hospital cover capped at 75,450 rand');else if(a.neo&&!b.neo)g.push('No cap on newborn hospital cover');
+ if(b.neo&&!a.neo)l.push('Newborn hospital cover capped at R75,450');else if(a.neo&&!b.neo)g.push('No cap on newborn hospital cover');
  if(b.gp&&!a.gp)l.push('Must use one nominated GP');else if(a.gp&&!b.gp)g.push('Free choice of GP');
  if(b.xp)b.xp.forEach(t=>g.push(t));return [g,l]}
-function compareRes(){V.id='view';S.mode='compare';S.cheap=0;const A=P[S.pick[0]],B=P[S.pick[1]],pa=price(A),pb=price(B),dl=pb.tot-pa.tot,[g,l]=diff(A,B);
-const head=dl<0?'You’d save':dl>0?'You’d pay':'Same price';
-V.innerHTML=`${topbar()}<div><h2>If you switch</h2><p class="muted" style="margin-top:4px">${fam()} · 2027 prices</p></div>
-<div class="hero-score pop"><span class="lab">${esc(A.n)} → ${esc(B.n)}</span><span class="big">${dl?fmt(Math.abs(dl)):'0 rand'}</span><span class="per">${dl?(dl<0?'less':'more')+' a month · '+fmt(Math.abs(dl)*12)+' a year':'no change a month'}</span>
-<span class="conf">${fmt(pa.tot)} → ${fmt(pb.tot)}</span>${pa.est||pb.est?'<span class="btag est">Includes estimates</span>':''}</div>
-<div class="rcard"><span class="pch ok">You gain</span>${g.length?g.map(t=>`<span class="pi"><i class="ok">✓</i>${esc(t)}</span>`).join(''):'<span class="pi muted">Nothing major</span>'}</div>
-<div class="rcard"><span class="pch no">You give up</span>${l.length?l.map(t=>`<span class="pi"><i class="no">✗</i>${esc(t)}</span>`).join(''):'<span class="pi muted">Nothing major</span>'}</div>
-<button class="btn ghost" id="sw">Swap the two plans</button>${share()}`;
-bindTop(()=>go(family));document.getElementById('sw').onclick=()=>{S.pick=[S.pick[1],S.pick[0]];go(compareRes)};document.getElementById('fin').onclick=()=>go(done)}
+const H=[['Bellville','Melomed Bellville','K KC KS A SXc DXc',0],['Bellville','Mediclinic Louis Leipoldt','K KC KR',0],['Cape Town','Cape Eye Hospital','K D S',0],['Gatesville','Melomed Gatesville','K KC KS D A S',0],['Tokai','Melomed Tokai','K KC D A SXc',0],['Rondebosch','UCT Medical Centre','K',0],['Rondebosch','Rondebosch Heart Centre','K KS',0],['Rondebosch','Rondebosch Medical Centre','K KC KS',0],['George','Mediclinic George','K KC KS KR S',0],['Milnerton','Mediclinic Milnerton','K KC KR S',0],['Mitchells Plain','Melomed Mitchell\'s Plain','K KC D A S',0],['Mossel Bay','Life Bay View Private Hospital','K KC D A S',0],['Oudtshoorn','Mediclinic Klein Karoo','K KC',0],['Paarl','Mediclinic Paarl','K KC D',0],['Vredenburg','Life West Coast Private Hospital','K KC',0],['Worcester','Mediclinic Worcester','K KC D',0],['Cape Town','Life Peninsula Eye Hospital','D S',0],['Cape Town','Life Vincent Pallotti Hospital','D SXc',0],['Cape Town','Mediclinic Cape Town','D S',0],['Parow','Mediclinic Panorama','D S',0],['Kuils River','Netcare Kuilsriver Hospital','D',0],['Somerset West','Mediclinic Vergelegen','D',0],['Stellenbosch','Mediclinic Stellenbosch','D A S',0],['Stellenbosch','Mediclinic Winelands Orthopaedic Hospital','D S',0],['Blouberg','Netcare Blaauwberg Hospital','A S',0],['Claremont','Life Kingsbury Hospital','A S DXo',0],['Somerset West','Busamed Paardevlei Private Hospital','A',0],['Brackenfell','Mediclinic Cape Gate','S',0],['Southern Suburbs','Mediclinic Constantiaberg','S',0],['Cape Town','Netcare Christiaan Barnard Memorial Hospital','SXc DXc',0],['East London','Life Beacon Bay Hospital','K KC KS D S A',1],['East London','Life St Dominic\'s Hospital','K KC D S A',1],['East London','Life East London Private Hospital','K KC S A',1],['Mthatha','St Mary\'s Private Hospital','K KC S A',1],['Gqeberha','Life St George\'s Hospital','K KC KS D A',1],['Komani','Life Queenstown Private Hospital','K KC S',1],['Kariega','Netcare Cuyler Hospital','K KC',1],['Gqeberha','Netcare Greenacres Hospital','S',1],['Gqeberha','Life Mercantile Hospital','A',1],['Kathu','Lenmed Kathu Private Hospital','K KC',3],['Kimberley','Mediclinic Kimberley','K KC KS KR D',3],['Upington','Mediclinic Upington','K KC D',3],['Kimberley','Lenmed Royal Hospital and Heart Centre','S DS',3],['Kimberley','Hospital@Ekhaya','P',3],['Kuruman','Kopano Private Hospital','P',3],['Amanzimtoti','Kingsway Hospital','K KC',2],['Durban','Life Entabeni Hospital','K KC KS D DS',2],['Durban','Lenmed Shifa Hospital','K KC',2],['Chatsworth','Life Chatsmed Garden Hospital','K KC D DS',2],['Durban','City Hospital','K KC KS',2],['Empangeni','Life Empangeni Private Hospital','K KC KS DS',2],['Durban','Ascot Park Hospital','K KC',2],['Isipingo','Isipingo Hospital','K KC S',2],['Kokstad','Kokstad Private Hospital','K KC',2],['Ladysmith','La Verna Hospital','K KC',2],['New Germany','Life The Crompton Hospital','K KC',2],['Newcastle','Mediclinic Newcastle','K KC S',2],['Phoenix','Life Mount Edgecombe Hospital','K KC DS',2],['Pietermaritzburg','Midlands Medical Centre','K KC KS D',2],['Port Shepstone','Hibiscus Hospital','K KC',2],['Richards Bay','The Bay Hospital','K KC D',2],['Richards Bay','Melomed Richards Bay','K KC KS D S',2],['Tongaat','Mediclinic Victoria','K KC',2],['Durban','Lenmed Ethekwini Hospital and Heart Centre','D SXc',2],['Hillcrest','Hillcrest Private Hospital','D',2],['Westville','Life Westville Hospital','D S',2],['Ballito','Alberlito Hospital','S DS',2],['Durban','Netcare St Augustine\'s Hospital','S DS DXc',2],['Pietermaritzburg','Life Hilton Private Hospital','S',2],['Pietermaritzburg','Mediclinic Pietermaritzburg','S DS',2],['Umhlanga','Netcare Umhlanga Hospital','S',2],['Durban','Durdoc Hospital','DS',2],['Umhlanga','Busamed Gateway Private Hospital','SXc DXc',2],['Newcastle','Hilldrop Hospital','P',2],['Benoni','Life The Glynnwood','K KC S A',4],['Brakpan','Life Dalview Hospital','K KC A',4],['Johannesburg','Nelson Mandela Children\'s Hospital','K KC D S A',4],['Johannesburg','Oxford Maternity Unit','K D S',4],['Soweto','Dr S K Matseke Memorial Hospital','K KC D DS A',4],['Germiston','Life Roseacres Hospital','K KC D S A',4],['Heidelberg','Life Suikerbosrand Hospital','K KC A',4],['Johannesburg','Garden City Clinic','K KC',4],['Johannesburg','Life Brenthurst Hospital','K KC KS D A',4],['Johannesburg','Clinix Selby Park Hospital','K',4],['Lenasia','Lenmed Ahmed Kathrada Private Hospital','K KC D',4],['Lenasia','Lenmed Daxina Private Hospital','K KC',4],['Mabopane','Mediclinic Legae','K KC D S',4],['Midrand','Life Carstenhof Hospital','K KC A',4],['Pretoria','Life Eugene Marais Hospital','K KC KS A',4],['Pretoria','Netcare Jakaranda Hospital','K A',4],['Pretoria','Zuid-Afrikaans Hospital','K KC SXc DXc',4],['Pretoria','Optimed Eye and Laser Clinic','K D S',4],['Pretoria','Mediclinic Medforum','K KC KR S DXm',4],['Randfontein','Lenmed Randfontein Private Hospital','K KC',4],['Randfontein','Life Robinson Private Hospital','K KC D',4],['Sebokeng','Clinix Private Hospital Sebokeng','K KC KS D',4],['Soshanguve','Botshilu Private Hospital','K KC',4],['Soweto','Tshepo-Themba Private Hospital','K KC KS DS A',4],['Springs','Life Springs Parkland Hospital','K KC D',4],['Tembisa','Zamokuhle Private Hospital','K KC KS',4],['Vanderbijlpark','Mediclinic Emfuleni','K KC D',4],['Vereeniging','Midvaal Private Hospital','K KC D DS A',4],['Vosloorus','Botshelong Empilweni Clinic','K KC KS D DS',4],['Johannesburg','Wits Donald Gordon Medical Centre','KR D S',4],['Alberton','Netcare Alberton Hospital','D S A',4],['Centurion','Unitas Hospital','D A',4],['Johannesburg','Life Bedford Gardens Hospital','D',4],['Johannesburg','Life Fourways Hospital','D DS A',4],['Kempton Park','Arwyp Medical Centre','D',4],['Midrand','Netcare Waterfall City Hospital','D S',4],['Sandton','Mediclinic Morningside','D DS',4],['Pretoria','Netcare Femina Clinic','D SXm',4],['Pretoria','Life Faerie Glen Hospital','D',4],['Pretoria','Life Groenkloof Hospital','D S',4],['Pretoria','Life Wilgers Hospital','D S A',4],['Pretoria','Louis Pasteur Hospital','D',4],['Roodepoort','Life Flora Hospital','D',4],['Roodepoort','Life Wilgeheuwel Hospital','D DS A',4],['Johannesburg','Netcare Park Lane Clinic','S DXm',4],['Krugersdorp','Netcare Pinehaven Hospital','S A',4],['Centurion','Mediclinic Midstream','S DXc',4],['Pretoria','Mediclinic Muelmed','S',4],['Randburg','Olivedale Clinic','DS',4],['Vereeniging','Mediclinic Vereeniging','DS',4],['Johannesburg','Netcare Rosebank Hospital','A',4],['Johannesburg','Busamed Modderfontein Private Hospital','A',4],['Pretoria','Raslouw Private Hospital','A',4],['Johannesburg','Netcare Linkwood Clinic','SXm DXm',4],['Johannesburg','Netcare Sunninghill Hospital','SXc DXc',4],['Johannesburg','Netcare Milpark Hospital','SXc DXc',4],['Pretoria','Netcare Pretoria East Hospital','SXm DXm',4],['Bethlehem','Mediclinic Hoogland','K KC',5],['Bloemfontein','Life Rosepark Hospital','K KC KS D A',5],['Bloemfontein','Pasteur Eye Hospital','K KS D SXe',5],['Bloemfontein','Universitas Private Hospital','K KC D',5],['Harrismith','Busamed Harrismith Private Hospital','K KC KS',5],['Bloemfontein','Pelonomi Private Hospital','K KC',5],['Sasolburg','Vaalpark Medical Centre','K KC',5],['Welkom','Mediclinic Welkom','K KC KS KR S',5],['Bloemfontein','Mediclinic Bloemfontein','S',5],['Bloemfontein','AT Specialist Hospital','P',5],['Lephalale','Mediclinic Lephalale','K KC',6],['Polokwane','Mediclinic Limpopo','K KC KS KR D',6],['Thabazimbi','Mediclinic Thabazimbi','K KC',6],['Tzaneen','Mediclinic Tzaneen','K KC KR S',6],['Polokwane','Netcare Pholoso Hospital','A S',6],['Barberton','RH Phodiclinic','K KC',7],['eMalahleni','Life Cosmos Hospital','K KC D A S',7],['Ermelo','Mediclinic Ermelo','K KC',7],['Mbombela','Mediclinic Nelspruit','K KC KS KR A S',7],['Middelburg','Life Midmed Hospital','K KC KS',7],['Piet Retief','RH Piet Retief Private Hospital','K KC',7],['Trichardt','Mediclinic Highveld','K KC KR',7],['Mbombela','Lowveld Hospital','S',7],['Mbombela','Surgiclinic','S',7],['Brits','Mediclinic Brits','K KC D',8],['Carletonville','The Fountain Private Hospital','K KC',8],['Klerksdorp','Life Anncron Hospital','K KC A S',8],['Mahikeng','Victoria Private Hospital','K KC',8],['Potchefstroom','Mediclinic Potchefstroom','K KC KS KR',8],['Rustenburg','Life Peglerae Hospital','K KC KS A',8],['Vryburg','Vryburg Private Hospital','K KC',8],['Rustenburg','Ferncrest Hospital','D S',8]].map(([t,n,c,p])=>({t,n,c:c.split(" "),p}));
+const NETCODE={'Smart':'S','Delta':'D','Active':'A','Dynamic Smart':'DS','KeyCare':'K','KeyCare Start':'KS','KeyCare Start Regional':'KR'};
+const OON={S:13150,D:11550,A:15900,DS:15900};
+const isKC=p=>p.s==='KeyCare',isCore=p=>p.s==='Core (hospital plan)',isActive=p=>p.net==='Active';
+const T=(pay,tone,note)=>({pay,tone,note});
+function hospital(p,h,kind){
+ if(h&&h.c.includes('P'))return T('Up to 80%','mid','Partly covered hospital: emergencies paid in full, planned stays up to 80% of the Discovery rate');
+ if(!p.net)return T('R0 upfront','ok',h?'Any approved private hospital':'Any Scheme-approved private hospital');
+ if(p.net==='Coastal'){const prov=h?h.p:+S.hp;return prov<COAST?T('R0 upfront','ok','Coastal province hospital'):T('30% of bill','bad','Outside the coastal provinces Discovery pays up to 70% of its rate')}
+ const c=NETCODE[p.net],inN=h&&(h.c.includes(c)||(kind==='birth'&&h.c.includes(c+'Xm')));
+ if(c==='DS'&&!inN)return T('Check app','chk','Dynamic network is shown in the Discovery app. If it’s outside: R15,900 upfront');
+ if(inN){if(isActive(p))return kind==='birth'?T('Check','chk','In the Active network. Ask if the R8,050 upfront for planned stays applies to a birth'):T('R8,050','mid','In the Active network, but planned non-emergency stays carry an R8,050 upfront payment');
+  return T('R0 upfront','ok','In your plan’s '+p.net+' network')}
+ if(isKC(p))return T('Not covered','bad','Outside your '+p.net+' network: planned stays aren’t paid (emergencies are)');
+ const ex=h&&h.c.some(x=>x.startsWith(c+'X'))?' (only listed procedures here)':'';
+ return T(fmt(OON[c]),'bad','Outside the '+p.net+' network'+ex+': upfront payment for planned stays')}
+function gp(p){const n=p.n;
+ if(n==='Executive'||n==='Classic Comprehensive')return T('From savings','ok','Then extra network GP cover once savings run out');
+ if(/Priority/.test(n))return T('From savings','ok','Then network GP video and referred visits');
+ if(n==='Classic Saver'||n==='Coastal Saver')return T('From savings','mid','Then 3 network GP visits (6 for a family)');
+ if(n==='Essential Saver')return T('From savings','mid','Then 2 network GP visits (4 for a family)');
+ if(/Delta Saver/.test(n))return T('From savings','mid','Extra visits once savings run out: check');
+ if(/Smart/.test(n)&&p.dg===1&&!isCore(p)){const r=/^Classic/.test(n)?'R80':'R135';return T(r,'ok','Per Smart GP visit, unlimited')}
+ if(isCore(p))return T('You pay','bad','Hospital plan: GP visits are your cost (health rewards can help)');
+ if(n==='KeyCare Plus')return T('R0','ok','Unlimited at your nominated KeyCare GP');
+ if(n==='KeyCare Core')return T('You pay','bad','No day-to-day GP cover on this plan');
+ if(n==='KeyCare Start')return T('R0','ok','At your nominated KeyCare Start GP');
+ return T('R0','ok','After a KeyCare Online Practice referral')}
+function cas(p){const n=p.n;
+ if(['Executive','Classic Comprehensive','Classic Priority','Classic Saver'].includes(n))return T('From savings','ok','Kids under 10: 2 casualty visits a year at a network provider');
+ if(p.s==='Smart Saver')return T(/^Classic/.test(n)?'R80':'R135','ok','Kids 12 and under: one injury visit. Adults: from savings');
+ if(p.msa)return T('From savings','mid','No extra kids’ casualty benefit');
+ if(p.s==='Smart')return T('Check','chk','Cost not stated. 4 virtual urgent-care consults per family');
+ if(isCore(p))return T('You pay','bad','Non-emergency casualty is a day-to-day cost');
+ if(n==='KeyCare Plus')return T('R540','mid','1 visit a person a year at a KeyCare casualty hospital');
+ if(n==='KeyCare Core')return T('Not covered','bad','No casualty benefit on this plan');
+ return T('Via GP','mid','After-hours care through your nominated GP')}
+const OPS=[['ton','Tonsils or grommets'],['mri','MRI or CT scan'],['gas','Gastroscopy']];
+function op(p,k){const n=p.n,dsOut=p.net==='Delta'?11550:p.net==='Smart'?13150:p.net==='Active'||p.net==='Dynamic Smart'?15900:7550;
+ if(k==='ton'){
+  if(isKC(p))return T('Not covered','bad','Excluded unless it’s a PMB');
+  if(n==='Active Smart')return T('Not covered','bad','Excluded on this plan');
+  if(n==='Executive')return T('Check','chk','Not detailed in the 2027 guide');
+  if(/Priority/.test(n))return T('R5,200','mid','Upfront in hospital. Outside the day-surgery network: R7,550');
+  if(n==='Essential Smart'||n==='Essential Dynamic Smart')return T('Check','chk','The guide contradicts itself on cover. Outside the network: '+fmt(dsOut));
+  if(n==='Active Core')return T('Up to R8,050','mid','Active day-surgery network only; outside it R15,900');
+  return T('R0 upfront','ok','In the day-surgery network. Outside it: '+fmt(dsOut))}
+ if(k==='mri'){
+  if(n==='KeyCare Plus'||n==='KeyCare Core')return T('Limit R5,970','mid','Paid from the specialist limit, per person a year');
+  if(isKC(p))return T('Limit R2,960','mid','Paid from the specialist limit, per person a year');
+  if(isCore(p)||/^(Essential|Essential Dynamic|Active) Smart$/.test(n))return T('You pay','bad','Scans not linked to a hospital stay are your cost');
+  if(n==='Classic Smart')return T('R4,155','mid','You pay the first R4,155, the rest from hospital cover');
+  return T('R4,155','ok','First R4,155 from savings, the rest from hospital cover')}
+ if(isKC(p))return T('Check','chk','Not detailed in the 2027 guide');
+ if(n==='Active Core')return T('Not covered','bad','Scopes excluded unless a PMB');
+ return T('R4,850','mid','At a day clinic (more in hospital). R0 for kids 12 and under')}
+function birth(p,h){const n=p.n,hs=hospital(p,h,'birth');
+ let v=(n==='Executive'||/Comprehensive/.test(n))?'12 antenatal visits':n==='Active Smart'||n==='KeyCare Start'||n==='KeyCare Start Regional'?'No maternity benefit: day-to-day only':'8 antenatal visits';
+ if(!/day-to-day/.test(v))v+=', 2 scans, 2 baby check-ups';
+ if(n==='Active Smart')v+='. Newborn stays capped at R75,450';
+ if(n==='Executive'||n==='Classic Comprehensive')v+='. Private ward up to R2,900 a day';
+ return T(hs.pay,hs.tone==='ok'&&/day-to-day/.test(v)?'mid':hs.tone,hs.note+'. '+v)}
+const SCN=[['hosp','Hospital stay'],['birth','Giving birth'],['gp','GP visit'],['cas','Casualty'],['op','Op or scan']];
+function scenario(p){const h=S.hi>=0?H[S.hi]:null;
+ return S.sc==='hosp'?hospital(p,h,'stay'):S.sc==='birth'?birth(p,h):S.sc==='gp'?gp(p):S.sc==='cas'?cas(p):op(p,S.op)}
+function hospPicker(){const pv=+S.hp,list=H.map((h,i)=>({h,i})).filter(o=>o.h.p===pv).sort((a,b)=>(a.h.t+a.h.n).localeCompare(b.h.t+b.h.n));
+ let og='',html='';list.forEach(o=>{if(o.h.t!==og){if(og)html+='</optgroup>';og=o.h.t;html+=`<optgroup label="${esc(og)}">`}html+=`<option value="${o.i}" ${S.hi===o.i?'selected':''}>${esc(o.h.n)}</option>`});if(og)html+='</optgroup>';
+ return `<div class="stack hp"><select id="hpv" aria-label="Province">${PROV.map((x,i)=>`<option value="${i}" ${i===pv?'selected':''}>${x}</option>`).join('')}</select>
+<select id="hsel" aria-label="Hospital"><option value="-1">My hospital isn’t listed</option>${html}</select></div>`}
+function compareRes(){V.id='view';S.mode='compare';S.cheap=0;if(!S.sc)S.sc='hosp';if(!S.op)S.op='ton';if(S.hp==null||S.hp==='')S.hp=S.prov!==''&&S.prov!=null?+S.prov:0;if(S.hi==null)S.hi=-1;
+const A=P[S.pick[0]],B=P[S.pick[1]],pa=price(A),pb=price(B),dl=pb.tot-pa.tot,[g,l]=diff(A,B);
+const ra=scenario(A),rb=scenario(B);const tile=(p,r,lab)=>`<div class="sct t-${r.tone}"><span class="scl">${lab}</span><b class="scn">${esc(p.n)}</b><span class="scp">${esc(r.pay)}</span><span class="scx">${esc(r.note)}</span></div>`;
+V.innerHTML=`${topbar()}<h2>If you switch</h2>
+<div class="hero-score"><span class="lab">${esc(A.n)} → ${esc(B.n)}</span><span class="big">${dl?fmt(Math.abs(dl)):'R0'}</span><span class="per">${dl?(dl<0?'less':'more')+' a month · '+fmt(Math.abs(dl)*12)+' a year':'same price'}</span><span class="conf">${fmt(pa.tot)} → ${fmt(pb.tot)} · ${fam()}</span></div>
+<div><h3>Try a real-life situation</h3><div class="chips" id="sc">${SCN.map(([k,t])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${S.sc===k}">${t}</button>`).join('')}</div></div>
+${S.sc==='hosp'||S.sc==='birth'?hospPicker():''}${S.sc==='op'?`<div class="seg s3" id="ops">${OPS.map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${S.op===k}">${t}</button>`).join('')}</div>`:''}
+<div class="scg">${tile(A,ra,'Now')}${tile(B,rb,'If you switch')}</div>
+<p class="sm muted">${S.sc==='hosp'?'Planned stays. Real emergencies are covered at any hospital on every plan.':S.sc==='cas'?'Non-emergency visits. Real emergencies are covered on every plan.':'From Discovery’s 2027 plan guides. Specialist gaps can still apply.'}</p>
+<details><summary>All differences</summary><div class="stack" style="margin-top:10px"><div class="rcard"><span class="pch ok">You gain</span>${g.length?g.map(t=>`<span class="pi"><i class="ok">✓</i>${esc(t)}</span>`).join(''):'<span class="pi muted">Nothing major</span>'}</div>
+<div class="rcard"><span class="pch no">You give up</span>${l.length?l.map(t=>`<span class="pi"><i class="no">✗</i>${esc(t)}</span>`).join(''):'<span class="pi muted">Nothing major</span>'}</div></div></details>
+<div class="row2"><button class="btn ghost" id="sw">Swap plans</button>${share()}</div>`;
+bindTop(()=>go(family));
+document.getElementById('sc').onclick=e=>{const b=e.target.closest('.chip');if(b){S.sc=b.dataset.k;compareRes()}};
+const ops=document.getElementById('ops');if(ops)ops.onclick=e=>{const b=e.target.closest('button');if(b){S.op=b.dataset.k;compareRes()}};
+const hpv=document.getElementById('hpv');if(hpv){hpv.onchange=()=>{S.hp=+hpv.value;S.hi=-1;compareRes()};document.getElementById('hsel').onchange=e=>{S.hi=+e.target.value;compareRes()}}
+document.getElementById('sw').onclick=()=>{S.pick=[S.pick[1],S.pick[0]];go(compareRes)};document.getElementById('fin').onclick=()=>go(done)}
+
 
 welcome();
 }
